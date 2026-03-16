@@ -4,7 +4,7 @@ import com.bob.backend.dto.CreateWorkerRequest;
 import com.bob.backend.dto.UpdateWorkerRequest;
 import com.bob.backend.dto.WorkerResponse;
 import com.bob.backend.entity.WorkerEntity;
-import com.bob.backend.exception.NotFoundException;
+import com.bob.backend.exception.custom.NotFoundException;
 import com.bob.backend.repository.WorkerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -54,7 +54,6 @@ public class WorkerService {
         workerRepository.deleteById(workerId);
     }
 
-    // package-visible for use by child services
     WorkerEntity getOrThrow(UUID restaurantId, UUID workerId) {
         return workerRepository.findByIdAndRestaurantId(workerId, restaurantId)
                 .orElseThrow(() -> new NotFoundException("Worker not found: " + workerId));

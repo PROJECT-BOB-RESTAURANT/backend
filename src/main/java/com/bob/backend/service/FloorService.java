@@ -4,7 +4,7 @@ import com.bob.backend.dto.CreateFloorRequest;
 import com.bob.backend.dto.FloorResponse;
 import com.bob.backend.dto.UpdateFloorRequest;
 import com.bob.backend.entity.FloorEntity;
-import com.bob.backend.exception.NotFoundException;
+import com.bob.backend.exception.custom.NotFoundException;
 import com.bob.backend.repository.FloorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -62,7 +62,6 @@ public class FloorService {
         floorRepository.deleteById(floorId);
     }
 
-    // package-visible for use by child services
     FloorEntity getOrThrow(UUID restaurantId, UUID floorId) {
         return floorRepository.findByIdAndRestaurantId(floorId, restaurantId)
                 .orElseThrow(() -> new NotFoundException("Floor not found: " + floorId));

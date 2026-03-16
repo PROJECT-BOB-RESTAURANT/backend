@@ -4,7 +4,7 @@ import com.bob.backend.dto.CreateMenuFolderRequest;
 import com.bob.backend.dto.MenuFolderResponse;
 import com.bob.backend.dto.UpdateMenuFolderRequest;
 import com.bob.backend.entity.MenuFolderEntity;
-import com.bob.backend.exception.NotFoundException;
+import com.bob.backend.exception.custom.NotFoundException;
 import com.bob.backend.repository.MenuFolderRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -72,10 +72,13 @@ public class MenuFolderService {
         menuFolderRepository.deleteById(folderId);
     }
 
-    // package-visible for use by child services
     MenuFolderEntity getOrThrow(UUID restaurantId, UUID folderId) {
         return menuFolderRepository.findByIdAndRestaurantId(folderId, restaurantId)
                 .orElseThrow(() -> new NotFoundException("Menu folder not found: " + folderId));
+    }
+
+    public List<MenuFolderResponse> getTree(UUID restaurantId) {
+        return findByRestaurant(restaurantId);
     }
 
     private MenuFolderResponse toResponse(MenuFolderEntity e) {

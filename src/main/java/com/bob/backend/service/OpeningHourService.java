@@ -4,7 +4,7 @@ import com.bob.backend.dto.CreateOpeningHourRequest;
 import com.bob.backend.dto.OpeningHourResponse;
 import com.bob.backend.dto.UpdateOpeningHourRequest;
 import com.bob.backend.entity.OpeningHourEntity;
-import com.bob.backend.exception.NotFoundException;
+import com.bob.backend.exception.custom.NotFoundException;
 import com.bob.backend.repository.OpeningHourRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,7 +33,6 @@ public class OpeningHourService {
                         "Opening hour not found for restaurant " + restaurantId + " day " + dayOfWeek));
     }
 
-    /** Creates or replaces the opening hour for a restaurant/day combination. */
     @Transactional
     public OpeningHourResponse upsert(CreateOpeningHourRequest req) {
         var restaurant = restaurantService.getOrThrow(req.getRestaurantId());
@@ -49,6 +48,14 @@ public class OpeningHourService {
     }
 
     @Transactional
+    public List<OpeningHourResponse> bulkUpsertWeekly(UUID restaurantId, List<CreateOpeningHourRequest> requests) {
+        requests.forEach(r -> r.setRestaurantId(restaurantId));
+        return requests.stream()
+                .map(this::upsert)
+                .toList();
+    }
+
+    @Transactional
     public OpeningHourResponse update(UUID id, UpdateOpeningHourRequest req) {
         OpeningHourEntity entity = openingHourRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Opening hour not found: " + id));
@@ -61,7 +68,7 @@ public class OpeningHourService {
 
     @Transactional
     public void deleteByRestaurant(UUID restaurantId) {
-        restaurantService.getOrThrow(restaurantId); // scope check
+        restaurantService.getOrThrow(restaurantId);
         openingHourRepository.deleteByRestaurantId(restaurantId);
     }
 

@@ -4,7 +4,7 @@ import com.bob.backend.dto.CreateRestaurantRequest;
 import com.bob.backend.dto.RestaurantResponse;
 import com.bob.backend.dto.UpdateRestaurantRequest;
 import com.bob.backend.entity.RestaurantEntity;
-import com.bob.backend.exception.NotFoundException;
+import com.bob.backend.exception.custom.NotFoundException;
 import com.bob.backend.repository.RestaurantRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -49,7 +49,6 @@ public class RestaurantService {
         restaurantRepository.deleteById(id);
     }
 
-    // package-visible for use by child services
     RestaurantEntity getOrThrow(UUID id) {
         return restaurantRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Restaurant not found: " + id));

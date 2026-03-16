@@ -8,8 +8,8 @@ import com.bob.backend.dto.UpdateTableOrderLineRequest;
 import com.bob.backend.dto.UpdateTableOrderRequest;
 import com.bob.backend.entity.TableOrderEntity;
 import com.bob.backend.entity.TableOrderLineEntity;
-import com.bob.backend.exception.ConflictException;
-import com.bob.backend.exception.NotFoundException;
+import com.bob.backend.exception.custom.ConflictException;
+import com.bob.backend.exception.custom.NotFoundException;
 import com.bob.backend.model.TableOrderStatus;
 import com.bob.backend.repository.FloorObjectRepository;
 import com.bob.backend.repository.TableOrderLineRepository;
@@ -33,8 +33,6 @@ public class OrderService {
     private final TableOrderLineRepository tableOrderLineRepository;
     private final FloorObjectRepository floorObjectRepository;
     private final WorkerRepository workerRepository;
-
-    // ── Order header ──────────────────────────────────────────────────────────
 
     public List<TableOrderResponse> findByTable(UUID tableObjectId) {
         return tableOrderRepository.findByTableObjectIdOrderByCreatedAtDesc(tableObjectId)
@@ -129,7 +127,7 @@ public class OrderService {
     @Transactional
     public TableOrderLineResponse updateLine(UUID tableObjectId, UUID orderId, UUID lineId,
                                              UpdateTableOrderLineRequest req) {
-        getOrderOrThrow(tableObjectId, orderId); // scope check
+        getOrderOrThrow(tableObjectId, orderId);
         TableOrderLineEntity entity = getLineOrThrow(orderId, lineId);
         if (req.getItemName() != null) entity.setItemName(req.getItemName());
         if (req.getQuantity() != null) entity.setQuantity(req.getQuantity());
@@ -147,12 +145,11 @@ public class OrderService {
 
     @Transactional
     public void deleteLine(UUID tableObjectId, UUID orderId, UUID lineId) {
-        getOrderOrThrow(tableObjectId, orderId); // scope check
+        getOrderOrThrow(tableObjectId, orderId);
         getLineOrThrow(orderId, lineId);
         tableOrderLineRepository.deleteById(lineId);
     }
 
-    // ── Helpers ───────────────────────────────────────────────────────────────
 
     private TableOrderEntity getOrderOrThrow(UUID tableObjectId, UUID orderId) {
         return tableOrderRepository.findByIdAndTableObjectId(orderId, tableObjectId)

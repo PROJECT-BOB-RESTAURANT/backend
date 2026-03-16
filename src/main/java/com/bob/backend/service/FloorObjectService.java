@@ -4,7 +4,7 @@ import com.bob.backend.dto.CreateFloorObjectRequest;
 import com.bob.backend.dto.FloorObjectResponse;
 import com.bob.backend.dto.UpdateFloorObjectRequest;
 import com.bob.backend.entity.FloorObjectEntity;
-import com.bob.backend.exception.NotFoundException;
+import com.bob.backend.exception.custom.NotFoundException;
 import com.bob.backend.repository.FloorObjectRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,13 +25,13 @@ public class FloorObjectService {
     private final FloorService floorService;
 
     public List<FloorObjectResponse> findByFloor(UUID restaurantId, UUID floorId) {
-        floorService.getOrThrow(restaurantId, floorId); // scope check
+        floorService.getOrThrow(restaurantId, floorId);
         return floorObjectRepository.findByFloorId(floorId)
                 .stream().map(this::toResponse).toList();
     }
 
     public FloorObjectResponse findById(UUID restaurantId, UUID floorId, UUID objectId) {
-        floorService.getOrThrow(restaurantId, floorId); // scope check
+        floorService.getOrThrow(restaurantId, floorId);
         return toResponse(getOrThrow(floorId, objectId));
     }
 
@@ -54,7 +54,7 @@ public class FloorObjectService {
 
     @Transactional
     public FloorObjectResponse update(UUID restaurantId, UUID floorId, UUID objectId, UpdateFloorObjectRequest req) {
-        floorService.getOrThrow(restaurantId, floorId); // scope check
+        floorService.getOrThrow(restaurantId, floorId);
         FloorObjectEntity entity = getOrThrow(floorId, objectId);
         if (req.getType() != null) entity.setType(req.getType());
         if (req.getX() != null) entity.setX(req.getX());
@@ -70,12 +70,19 @@ public class FloorObjectService {
 
     @Transactional
     public void delete(UUID restaurantId, UUID floorId, UUID objectId) {
-        floorService.getOrThrow(restaurantId, floorId); // scope check
+        floorService.getOrThrow(restaurantId, floorId);
         getOrThrow(floorId, objectId);
         floorObjectRepository.deleteById(objectId);
     }
 
-    // package-visible for use by child services
+    @Transactional
+    public List<FloorObjectResponse> bulkUpsert(UUID restaurantId, UUID floorId, List<CreateFloorObjectRequest> requests) {
+        requests.forEach(r -> r.setFloorId(floorId));
+        return requests.stream()
+                .map(r -> create(restaurantId, r))
+                .toList();
+    }
+
     FloorObjectEntity getOrThrow(UUID floorId, UUID objectId) {
         return floorObjectRepository.findByIdAndFloorId(objectId, floorId)
                 .orElseThrow(() -> new NotFoundException("Floor object not found: " + objectId));

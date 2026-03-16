@@ -1,4 +1,4 @@
-package com.bob.backend.exception;
+package com.bob.backend.exception.custom;
 
 public class ConflictException extends RuntimeException {
     public ConflictException(String message) {

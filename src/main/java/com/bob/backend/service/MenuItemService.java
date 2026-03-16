@@ -4,7 +4,7 @@ import com.bob.backend.dto.CreateMenuItemRequest;
 import com.bob.backend.dto.MenuItemResponse;
 import com.bob.backend.dto.UpdateMenuItemRequest;
 import com.bob.backend.entity.MenuItemEntity;
-import com.bob.backend.exception.NotFoundException;
+import com.bob.backend.exception.custom.NotFoundException;
 import com.bob.backend.repository.MenuItemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,7 +22,7 @@ public class MenuItemService {
     private final MenuFolderService menuFolderService;
 
     public List<MenuItemResponse> findByFolder(UUID restaurantId, UUID folderId) {
-        menuFolderService.getOrThrow(restaurantId, folderId); // scope check
+        menuFolderService.getOrThrow(restaurantId, folderId);
         return menuItemRepository.findByFolderIdOrderBySortOrderAscNameAsc(folderId)
                 .stream().map(this::toResponse).toList();
     }
@@ -33,7 +33,7 @@ public class MenuItemService {
     }
 
     public MenuItemResponse findById(UUID restaurantId, UUID folderId, UUID itemId) {
-        menuFolderService.getOrThrow(restaurantId, folderId); // scope check
+        menuFolderService.getOrThrow(restaurantId, folderId);
         return toResponse(getOrThrow(folderId, itemId));
     }
 
@@ -50,7 +50,7 @@ public class MenuItemService {
 
     @Transactional
     public MenuItemResponse update(UUID restaurantId, UUID folderId, UUID itemId, UpdateMenuItemRequest req) {
-        menuFolderService.getOrThrow(restaurantId, folderId); // scope check
+        menuFolderService.getOrThrow(restaurantId, folderId);
         MenuItemEntity entity = getOrThrow(folderId, itemId);
         if (req.getName() != null) entity.setName(req.getName());
         if (req.getPrice() != null) entity.setPrice(req.getPrice());
@@ -60,7 +60,7 @@ public class MenuItemService {
 
     @Transactional
     public void delete(UUID restaurantId, UUID folderId, UUID itemId) {
-        menuFolderService.getOrThrow(restaurantId, folderId); // scope check
+        menuFolderService.getOrThrow(restaurantId, folderId);
         getOrThrow(folderId, itemId);
         menuItemRepository.deleteById(itemId);
     }
