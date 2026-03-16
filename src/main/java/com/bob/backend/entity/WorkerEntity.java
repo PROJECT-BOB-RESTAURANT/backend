@@ -2,8 +2,6 @@ package com.bob.backend.entity;
 
 import com.bob.backend.model.WorkerRole;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -32,11 +30,9 @@ public class WorkerEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private RestaurantEntity restaurant;
 
-    @NotBlank(message = "Worker name must not be empty")
     @Column(length = 120, nullable = false)
     private String name;
 
-    @NotNull
     @Enumerated(EnumType.STRING)
     @Column(length = 40, nullable = false)
     private WorkerRole role;

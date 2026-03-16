@@ -1,9 +1,6 @@
 package com.bob.backend.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,20 +30,15 @@ public class OpeningHourEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private RestaurantEntity restaurant;
 
-    @NotNull
-    @Min(1)
-    @Max(7)
     @Column(name = "day_of_week", nullable = false)
     private short dayOfWeek;
 
-    @NotNull
     @Column(name = "open_time", nullable = false)
     private LocalTime openTime;
 
-    @NotNull
     @Column(name = "close_time", nullable = false)
     private LocalTime closeTime;
 
     @Column(name = "is_closed", nullable = false)
-    private Boolean isClosed = false;
+    private boolean closed = false;
 }

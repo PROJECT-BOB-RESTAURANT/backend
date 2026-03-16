@@ -1,9 +1,6 @@
 package com.bob.backend.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -34,22 +31,17 @@ public class ReservationEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private FloorObjectEntity tableObject;
 
-    @NotBlank(message = "Guest name must not be empty")
     @Column(name = "guest_name", length = 120, nullable = false)
     private String guestName;
 
-    @NotNull
-    @Positive(message = "Party size must be positive")
     @Column(name = "party_size", nullable = false)
-    private Integer partySize;
+    private int partySize;
 
-    @NotNull
     @Column(name = "start_at", nullable = false)
-    private Instant openTime;
+    private Instant startAt;
 
-    @NotNull
     @Column(name = "end_at", nullable = false)
-    private Instant endTime;
+    private Instant endAt;
 
     @Column(columnDefinition = "TEXT")
     private String note;

@@ -1,7 +1,6 @@
 package com.bob.backend.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,7 +23,6 @@ public class RestaurantEntity {
     @Column(updatable = false, nullable = false)
     private UUID id;
 
-    @NotBlank(message = "Restaurant name must not be empty")
     @Column(length = 120, nullable = false)
     private String name;
 

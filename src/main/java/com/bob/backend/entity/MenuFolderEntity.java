@@ -1,7 +1,6 @@
 package com.bob.backend.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -20,7 +19,7 @@ import java.util.UUID;
 @Entity
 @Table(name = "menu_folder", indexes = {
         @Index(name = "idx_menu_folder_restaurant", columnList = "restaurant_id"),
-        @Index(name = "idx_menu_folder_parent", columnList = "type")
+        @Index(name = "idx_menu_folder_parent", columnList = "parent_folder_id")
 })
 public class MenuFolderEntity {
     @Id
@@ -41,12 +40,11 @@ public class MenuFolderEntity {
     @OneToMany(mappedBy = "parentFolder")
     private List<MenuFolderEntity> children = new ArrayList<>();
 
-    @NotBlank(message = "Menu folder name must not be empty")
     @Column(length = 120, nullable = false)
     private String name;
 
     @Column(name = "sort_order", nullable = false)
-    private Integer sortOrder = 0;
+    private int sortOrder = 0;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false,

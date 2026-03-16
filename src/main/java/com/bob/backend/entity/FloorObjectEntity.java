@@ -1,7 +1,6 @@
 package com.bob.backend.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,25 +32,20 @@ public class FloorObjectEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private FloorEntity floor;
 
-    @NotBlank(message = "Floor object type must not be empty")
     @Column(length = 50, nullable = false)
     private String type;
 
-    @NotNull
     @Column(nullable = false)
-    private Integer x;
+    private int x;
 
-    @NotNull
     @Column(nullable = false)
-    private Integer y;
+    private int y;
 
-    @Positive(message = "Width must be positive")
-    @Column(nullable = true)
-    private Integer width;
+    @Column(nullable = false)
+    private int width;
 
-    @Positive(message = "Height must be positive")
-    @Column(nullable = true)
-    private Integer height;
+    @Column(nullable = false)
+    private int height;
 
     @Column(nullable = false, precision = 6, scale = 2)
     private BigDecimal rotation = BigDecimal.valueOf(0.00);
@@ -62,8 +56,7 @@ public class FloorObjectEntity {
     @Column(name = "scale_y", nullable = false, precision = 6, scale = 3)
     private BigDecimal scaleY = BigDecimal.valueOf(1.00);
 
-    @NotNull
-    @Column(columnDefinition = "jsonb", nullable = false)
+    @Column(columnDefinition = "JSON", nullable = false)
     private String metadata = "{}";
 
     @CreationTimestamp

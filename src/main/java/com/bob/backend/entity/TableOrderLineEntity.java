@@ -2,10 +2,6 @@ package com.bob.backend.entity;
 
 import com.bob.backend.model.TableOrderLineStatus;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -22,7 +18,7 @@ import java.util.UUID;
 @AllArgsConstructor
 @Entity
 @Table(name = "table_order_line", indexes = {
-        @Index(name = "idx_table_line_order", columnList = "table_order_id")
+        @Index(name = "idx_table_order_line_order", columnList = "table_order_id")
 
 })
 public class TableOrderLineEntity {
@@ -36,15 +32,12 @@ public class TableOrderLineEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private TableOrderEntity tableOrder;
 
-    @NotBlank
     @Column(name = "item_name", length = 120, nullable = false)
     private String itemName;
 
-    @Positive(message = "Quantity must be positive")
     @Column(nullable = false)
-    private Integer quantity;
+    private int quantity;
 
-    @PositiveOrZero(message = "Unit price must be positive or zero")
     @Column(name = "unit_price", nullable = false, precision = 10, scale = 2)
     private BigDecimal unitPrice;
 
@@ -58,7 +51,6 @@ public class TableOrderLineEntity {
     @Column(name = "placed_by_worker_name_snapshot", length = 120)
     private String placedByWorkerNameSnapshot;
 
-    @NotNull
     @Enumerated(EnumType.STRING)
     @Column(length = 30, nullable = false)
     private TableOrderLineStatus status = TableOrderLineStatus.PENDING;

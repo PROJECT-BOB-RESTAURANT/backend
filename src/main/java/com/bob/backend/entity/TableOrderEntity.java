@@ -2,7 +2,6 @@ package com.bob.backend.entity;
 
 import com.bob.backend.model.TableOrderStatus;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -38,7 +37,6 @@ public class TableOrderEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private WorkerEntity worker;
 
-    @NotNull
     @Enumerated(EnumType.STRING)
     @Column(length = 30, nullable = false)
     private TableOrderStatus status = TableOrderStatus.OPEN;

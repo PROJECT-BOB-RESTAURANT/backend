@@ -1,10 +1,6 @@
 package com.bob.backend.entity;
 
 import jakarta.persistence.*;
-import jakarta.validation.constraints.DecimalMax;
-import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -35,28 +31,23 @@ public class FloorEntity {
     @OnDelete(action = OnDeleteAction.CASCADE)
     private RestaurantEntity restaurant;
 
-    @NotBlank(message = "Floor name must not be empty")
     @Column(length = 120, nullable = false)
     private String name;
 
-    @Positive(message = "Width must be positive")
     @Column(nullable = true)
     private Integer width;
 
-    @Positive(message = "Height must be positive")
     @Column(nullable = true)
     private Integer height;
 
-    @DecimalMin(value = "0.40", message = "Zoom must be >= 0.40")
-    @DecimalMax(value = "2.50", message = "Zoom must be <= 2.50")
     @Column(name = "canvas_zoom", nullable = false, precision = 5, scale = 2)
     private BigDecimal canvasZoom = BigDecimal.valueOf(1.00);
 
     @Column(name = "canvas_pos_x", nullable = false)
-    private Integer canvasPosX = 160;
+    private int canvasPosX = 160;
 
     @Column(name = "canvas_pos_y",nullable = false)
-    private Integer canvasPosY = 90;
+    private int canvasPosY = 90;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false,
