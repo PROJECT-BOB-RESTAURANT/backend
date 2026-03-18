@@ -19,7 +19,13 @@ import java.util.UUID;
 @Transactional(readOnly = true)
 public class FloorObjectService {
 
-    public static final Set<String> TABLE_TYPES = Set.of("square_table", "round_table", "large_table");
+        public static final Set<String> TABLE_TYPES = Set.of(
+            "square_table",
+            "round_table",
+            "large_table",
+            "TABLE",
+            "table"
+        );
 
     private final FloorObjectRepository floorObjectRepository;
     private final FloorService floorService;
