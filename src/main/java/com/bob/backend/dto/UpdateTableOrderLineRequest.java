@@ -1,8 +1,8 @@
 package com.bob.backend.dto;
 
 import com.bob.backend.model.TableOrderLineStatus;
+import com.bob.backend.validation.NullOrNotBlank;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -16,7 +16,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UpdateTableOrderLineRequest {
-    @Pattern(regexp = ".*\\S.*")
+    @NullOrNotBlank
     @Size(max = 120)
     private String itemName;
 
@@ -34,5 +34,3 @@ public class UpdateTableOrderLineRequest {
 
     private TableOrderLineStatus status;
 }
-
-

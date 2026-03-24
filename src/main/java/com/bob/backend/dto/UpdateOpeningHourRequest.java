@@ -32,5 +32,3 @@ public class UpdateOpeningHourRequest {
         return closeTime.isAfter(openTime);
     }
 }
-
-

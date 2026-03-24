@@ -5,6 +5,7 @@ import com.bob.backend.entity.TableOrderEntity;
 import com.bob.backend.entity.TableOrderLineEntity;
 import com.bob.backend.exception.custom.ConflictException;
 import com.bob.backend.exception.custom.NotFoundException;
+import com.bob.backend.mapper.OrderMapper;
 import com.bob.backend.model.TableOrderStatus;
 import com.bob.backend.repository.FloorObjectRepository;
 import com.bob.backend.repository.TableOrderLineRepository;
@@ -28,19 +29,20 @@ public class OrderService {
     private final TableOrderLineRepository tableOrderLineRepository;
     private final FloorObjectRepository floorObjectRepository;
     private final WorkerRepository workerRepository;
+    private final OrderMapper orderMapper;
 
     public List<TableOrderResponse> findByTable(UUID tableObjectId) {
         return tableOrderRepository.findByTableObjectIdOrderByCreatedAtDesc(tableObjectId)
-                .stream().map(this::toOrderResponse).toList();
+                .stream().map(orderMapper::toOrderResponse).toList();
     }
 
     public List<TableOrderResponse> findOpenByTable(UUID tableObjectId) {
         return tableOrderRepository.findOpenOrdersByTable(tableObjectId)
-                .stream().map(this::toOrderResponse).toList();
+                .stream().map(orderMapper::toOrderResponse).toList();
     }
 
     public TableOrderResponse findOrderById(UUID tableObjectId, UUID orderId) {
-        return toOrderResponse(getOrderOrThrow(tableObjectId, orderId));
+        return orderMapper.toOrderResponse(getOrderOrThrow(tableObjectId, orderId));
     }
 
     @Transactional
@@ -59,7 +61,7 @@ public class OrderService {
                     .orElseThrow(() -> new NotFoundException("Worker not found: " + req.getWorkerId())));
         }
         if (req.getStatus() != null) entity.setStatus(req.getStatus());
-        return toOrderResponse(tableOrderRepository.save(entity));
+        return orderMapper.toOrderResponse(tableOrderRepository.save(entity));
     }
 
     @Transactional
@@ -76,7 +78,7 @@ public class OrderService {
             }
         }
         if (req.getClosedAt() != null) entity.setClosedAt(req.getClosedAt());
-        return toOrderResponse(tableOrderRepository.save(entity));
+        return orderMapper.toOrderResponse(tableOrderRepository.save(entity));
     }
 
     @Transactional
@@ -85,15 +87,14 @@ public class OrderService {
         tableOrderRepository.deleteById(orderId);
     }
 
-    // ── Order lines ───────────────────────────────────────────────────────────
 
     public List<TableOrderLineResponse> findLines(UUID orderId) {
         return tableOrderLineRepository.findByTableOrderIdOrderByCreatedAtAsc(orderId)
-                .stream().map(this::toLineResponse).toList();
+                .stream().map(orderMapper::toLineResponse).toList();
     }
 
     public TableOrderLineResponse findLineById(UUID orderId, UUID lineId) {
-        return toLineResponse(getLineOrThrow(orderId, lineId));
+        return orderMapper.toLineResponse(getLineOrThrow(orderId, lineId));
     }
 
     public BigDecimal computeTotal(UUID orderId) {
@@ -116,7 +117,7 @@ public class OrderService {
         }
         entity.setPlacedByWorkerNameSnapshot(req.getPlacedByWorkerNameSnapshot());
         if (req.getStatus() != null) entity.setStatus(req.getStatus());
-        return toLineResponse(tableOrderLineRepository.save(entity));
+        return orderMapper.toLineResponse(tableOrderLineRepository.save(entity));
     }
 
     @Transactional
@@ -135,7 +136,7 @@ public class OrderService {
         if (req.getPlacedByWorkerNameSnapshot() != null)
             entity.setPlacedByWorkerNameSnapshot(req.getPlacedByWorkerNameSnapshot());
         if (req.getStatus() != null) entity.setStatus(req.getStatus());
-        return toLineResponse(tableOrderLineRepository.save(entity));
+        return orderMapper.toLineResponse(tableOrderLineRepository.save(entity));
     }
 
     @Transactional
@@ -156,31 +157,4 @@ public class OrderService {
                 .orElseThrow(() -> new NotFoundException("Order line not found: " + lineId));
     }
 
-    private TableOrderResponse toOrderResponse(TableOrderEntity e) {
-        return new TableOrderResponse(
-                e.getId(),
-                e.getTableObject().getId(),
-                e.getWorker() != null ? e.getWorker().getId() : null,
-                e.getStatus(),
-                e.getCreatedAt(),
-                e.getClosedAt()
-        );
-    }
-
-    private TableOrderLineResponse toLineResponse(TableOrderLineEntity e) {
-        return new TableOrderLineResponse(
-                e.getId(),
-                e.getTableOrder().getId(),
-                e.getItemName(),
-                e.getQuantity(),
-                e.getUnitPrice(),
-                e.getNote(),
-                e.getPlacedByWorker() != null ? e.getPlacedByWorker().getId() : null,
-                e.getPlacedByWorkerNameSnapshot(),
-                e.getStatus(),
-                e.getCreatedAt()
-        );
-    }
 }
-
-

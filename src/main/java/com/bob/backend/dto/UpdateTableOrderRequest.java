@@ -16,4 +16,3 @@ public class UpdateTableOrderRequest {
     private TableOrderStatus status;
     private Instant closedAt;
 }
-

@@ -1,7 +1,7 @@
 package com.bob.backend.dto;
 
+import com.bob.backend.validation.NullOrNotBlank;
 import jakarta.validation.constraints.DecimalMin;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UpdateMenuItemRequest {
-    @Pattern(regexp = ".*\\S.*")
+    @NullOrNotBlank
     @Size(max = 120)
     private String name;
 
@@ -24,5 +24,3 @@ public class UpdateMenuItemRequest {
     @PositiveOrZero
     private Integer sortOrder;
 }
-
-

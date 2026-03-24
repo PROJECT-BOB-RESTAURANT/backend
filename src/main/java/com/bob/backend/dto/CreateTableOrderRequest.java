@@ -18,4 +18,3 @@ public class CreateTableOrderRequest {
     private UUID workerId;
     private TableOrderStatus status;
 }
-

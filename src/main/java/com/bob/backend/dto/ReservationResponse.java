@@ -20,4 +20,3 @@ public class ReservationResponse {
     private String note;
     private Instant createdAt;
 }
-

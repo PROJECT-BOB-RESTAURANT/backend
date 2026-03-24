@@ -16,4 +16,3 @@ public class RestaurantResponse {
     private Instant createdAt;
     private Instant updatedAt;
 }
-

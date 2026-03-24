@@ -68,4 +68,3 @@ public class WorkerController {
         return ResponseEntity.noContent().build();
     }
 }
-

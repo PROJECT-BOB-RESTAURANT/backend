@@ -24,4 +24,3 @@ public class TableOrderLineResponse {
     private TableOrderLineStatus status;
     private Instant createdAt;
 }
-

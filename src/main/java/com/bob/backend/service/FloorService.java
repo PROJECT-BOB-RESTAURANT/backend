@@ -5,6 +5,7 @@ import com.bob.backend.dto.FloorResponse;
 import com.bob.backend.dto.UpdateFloorRequest;
 import com.bob.backend.entity.FloorEntity;
 import com.bob.backend.exception.custom.NotFoundException;
+import com.bob.backend.mapper.FloorMapper;
 import com.bob.backend.repository.FloorRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,14 +21,15 @@ public class FloorService {
 
     private final FloorRepository floorRepository;
     private final RestaurantService restaurantService;
+    private final FloorMapper floorMapper;
 
     public List<FloorResponse> findByRestaurant(UUID restaurantId) {
         return floorRepository.findByRestaurantIdOrderByNameAsc(restaurantId)
-                .stream().map(this::toResponse).toList();
+                .stream().map(floorMapper::toResponse).toList();
     }
 
     public FloorResponse findById(UUID restaurantId, UUID floorId) {
-        return toResponse(getOrThrow(restaurantId, floorId));
+        return floorMapper.toResponse(getOrThrow(restaurantId, floorId));
     }
 
     @Transactional
@@ -41,7 +43,7 @@ public class FloorService {
         if (req.getCanvasZoom() != null) entity.setCanvasZoom(req.getCanvasZoom());
         if (req.getCanvasPosX() != null) entity.setCanvasPosX(req.getCanvasPosX());
         if (req.getCanvasPosY() != null) entity.setCanvasPosY(req.getCanvasPosY());
-        return toResponse(floorRepository.save(entity));
+        return floorMapper.toResponse(floorRepository.save(entity));
     }
 
     @Transactional
@@ -53,7 +55,7 @@ public class FloorService {
         if (req.getCanvasZoom() != null) entity.setCanvasZoom(req.getCanvasZoom());
         if (req.getCanvasPosX() != null) entity.setCanvasPosX(req.getCanvasPosX());
         if (req.getCanvasPosY() != null) entity.setCanvasPosY(req.getCanvasPosY());
-        return toResponse(floorRepository.save(entity));
+        return floorMapper.toResponse(floorRepository.save(entity));
     }
 
     @Transactional
@@ -67,19 +69,4 @@ public class FloorService {
                 .orElseThrow(() -> new NotFoundException("Floor not found: " + floorId));
     }
 
-    private FloorResponse toResponse(FloorEntity e) {
-        return new FloorResponse(
-                e.getId(),
-                e.getRestaurant().getId(),
-                e.getName(),
-                e.getWidth(),
-                e.getHeight(),
-                e.getCanvasZoom(),
-                e.getCanvasPosX(),
-                e.getCanvasPosY(),
-                e.getCreatedAt(),
-                e.getUpdatedAt()
-        );
-    }
 }
-

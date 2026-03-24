@@ -5,6 +5,7 @@ import com.bob.backend.dto.RestaurantResponse;
 import com.bob.backend.dto.UpdateRestaurantRequest;
 import com.bob.backend.entity.RestaurantEntity;
 import com.bob.backend.exception.custom.NotFoundException;
+import com.bob.backend.mapper.RestaurantMapper;
 import com.bob.backend.repository.RestaurantRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,28 +20,29 @@ import java.util.UUID;
 public class RestaurantService {
 
     private final RestaurantRepository restaurantRepository;
+    private final RestaurantMapper restaurantMapper;
 
     public List<RestaurantResponse> findAll() {
         return restaurantRepository.findAllByOrderByNameAsc()
-                .stream().map(this::toResponse).toList();
+                .stream().map(restaurantMapper::toResponse).toList();
     }
 
     public RestaurantResponse findById(UUID id) {
-        return toResponse(getOrThrow(id));
+        return restaurantMapper.toResponse(getOrThrow(id));
     }
 
     @Transactional
     public RestaurantResponse create(CreateRestaurantRequest req) {
         RestaurantEntity entity = new RestaurantEntity();
         entity.setName(req.getName());
-        return toResponse(restaurantRepository.save(entity));
+        return restaurantMapper.toResponse(restaurantRepository.save(entity));
     }
 
     @Transactional
     public RestaurantResponse update(UUID id, UpdateRestaurantRequest req) {
         RestaurantEntity entity = getOrThrow(id);
         if (req.getName() != null) entity.setName(req.getName());
-        return toResponse(restaurantRepository.save(entity));
+        return restaurantMapper.toResponse(restaurantRepository.save(entity));
     }
 
     @Transactional
@@ -54,8 +56,4 @@ public class RestaurantService {
                 .orElseThrow(() -> new NotFoundException("Restaurant not found: " + id));
     }
 
-    private RestaurantResponse toResponse(RestaurantEntity e) {
-        return new RestaurantResponse(e.getId(), e.getName(), e.getCreatedAt(), e.getUpdatedAt());
-    }
 }
-

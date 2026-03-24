@@ -1,7 +1,7 @@
 package com.bob.backend.dto;
 
+import com.bob.backend.validation.NullOrNotBlank;
 import jakarta.validation.constraints.AssertTrue;
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -14,7 +14,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UpdateReservationRequest {
-    @Pattern(regexp = ".*\\S.*")
+    @NullOrNotBlank
     @Size(max = 120)
     private String guestName;
 
@@ -33,6 +33,3 @@ public class UpdateReservationRequest {
         return endAt.isAfter(startAt);
     }
 }
-
-
-

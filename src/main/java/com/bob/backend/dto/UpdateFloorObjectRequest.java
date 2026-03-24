@@ -1,6 +1,10 @@
 package com.bob.backend.dto;
 
-import jakarta.validation.constraints.*;
+import com.bob.backend.validation.NullOrNotBlank;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,7 +15,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class UpdateFloorObjectRequest {
-    @Pattern(regexp = ".*\\S.*")
+    @NullOrNotBlank
     @Size(max = 50)
     private String type;
 
@@ -34,6 +38,3 @@ public class UpdateFloorObjectRequest {
     private BigDecimal scaleY;
     private String metadata;
 }
-
-
-

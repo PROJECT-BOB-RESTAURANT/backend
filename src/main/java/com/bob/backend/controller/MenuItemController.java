@@ -81,4 +81,3 @@ public class MenuItemController {
         return ResponseEntity.noContent().build();
     }
 }
-

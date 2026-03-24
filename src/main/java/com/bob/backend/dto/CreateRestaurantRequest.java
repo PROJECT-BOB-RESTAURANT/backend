@@ -14,4 +14,3 @@ public class CreateRestaurantRequest {
     @Size(max = 120)
     private String name;
 }
-

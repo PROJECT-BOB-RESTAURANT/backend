@@ -6,6 +6,7 @@ import com.bob.backend.dto.UpdateReservationRequest;
 import com.bob.backend.entity.ReservationEntity;
 import com.bob.backend.exception.custom.ConflictException;
 import com.bob.backend.exception.custom.NotFoundException;
+import com.bob.backend.mapper.ReservationMapper;
 import com.bob.backend.repository.FloorObjectRepository;
 import com.bob.backend.repository.ReservationRepository;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ public class ReservationService {
 
     private final ReservationRepository reservationRepository;
     private final FloorObjectRepository floorObjectRepository;
+    private final ReservationMapper reservationMapper;
 
     public List<ReservationResponse> findByRestaurantAndFilters(UUID restaurantId, LocalDate day, UUID floorId, UUID tableObjectId) {
         Instant from = null;
@@ -34,28 +36,28 @@ public class ReservationService {
             to = day.plusDays(1).atStartOfDay().toInstant(ZoneOffset.UTC);
         }
         return reservationRepository.findByRestaurantAndFilters(restaurantId, from, to, floorId, tableObjectId)
-                .stream().map(this::toResponse).toList();
+                .stream().map(reservationMapper::toResponse).toList();
     }
 
     public List<ReservationResponse> findByTable(UUID tableObjectId) {
         return reservationRepository.findByTableObjectIdOrderByStartAtAsc(tableObjectId)
-                .stream().map(this::toResponse).toList();
+                .stream().map(reservationMapper::toResponse).toList();
     }
 
     public List<ReservationResponse> findWindow(UUID tableObjectId, Instant from, Instant to) {
         return reservationRepository.findOverlappingWindow(tableObjectId, from, to)
-                .stream().map(this::toResponse).toList();
+                .stream().map(reservationMapper::toResponse).toList();
     }
 
     public ReservationResponse getReservationStatus(UUID tableObjectId, Instant at) {
         Instant target = at != null ? at : Instant.now();
         return reservationRepository.findCurrentForTable(tableObjectId, target)
-                .map(this::toResponse)
+                .map(reservationMapper::toResponse)
                 .orElse(null);
     }
 
     public ReservationResponse findById(UUID id) {
-        return toResponse(getOrThrow(id));
+        return reservationMapper.toResponse(getOrThrow(id));
     }
 
     @Transactional
@@ -79,7 +81,7 @@ public class ReservationService {
         entity.setStartAt(req.getStartAt());
         entity.setEndAt(req.getEndAt());
         entity.setNote(req.getNote());
-        return toResponse(reservationRepository.save(entity));
+        return reservationMapper.toResponse(reservationRepository.save(entity));
     }
 
     @Transactional
@@ -98,7 +100,7 @@ public class ReservationService {
         if (req.getStartAt() != null) entity.setStartAt(req.getStartAt());
         if (req.getEndAt() != null) entity.setEndAt(req.getEndAt());
         if (req.getNote() != null) entity.setNote(req.getNote());
-        return toResponse(reservationRepository.save(entity));
+        return reservationMapper.toResponse(reservationRepository.save(entity));
     }
 
     @Transactional
@@ -112,17 +114,4 @@ public class ReservationService {
                 .orElseThrow(() -> new NotFoundException("Reservation not found: " + id));
     }
 
-    private ReservationResponse toResponse(ReservationEntity e) {
-        return new ReservationResponse(
-                e.getId(),
-                e.getTableObject().getId(),
-                e.getGuestName(),
-                e.getPartySize(),
-                e.getStartAt(),
-                e.getEndAt(),
-                e.getNote(),
-                e.getCreatedAt()
-        );
-    }
 }
-
