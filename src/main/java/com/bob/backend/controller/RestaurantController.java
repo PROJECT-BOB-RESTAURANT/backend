@@ -40,7 +40,7 @@ public class RestaurantController {
             @Valid @RequestBody CreateRestaurantRequest request
     ) {
         RestaurantResponse created = restaurantService.create(request);
-        URI location = URI.create("/api/v1/restaurants/" + created.getId());
+        URI location = URI.create("/api/v1/restaurants/" + created.id());
         return ResponseEntity.created(location).body(ApiEnvelope.of(created));
     }
 

@@ -43,9 +43,8 @@ public class WorkerController {
             @PathVariable UUID restaurantId,
             @Valid @RequestBody CreateWorkerRequest request
     ) {
-        request.setRestaurantId(restaurantId);
-        WorkerResponse created = workerService.create(request);
-        URI location = URI.create("/api/v1/restaurants/" + restaurantId + "/workers/" + created.getId());
+        WorkerResponse created = workerService.create(restaurantId, request);
+        URI location = URI.create("/api/v1/restaurants/" + restaurantId + "/workers/" + created.id());
         return ResponseEntity.created(location).body(ApiEnvelope.of(created));
     }
 

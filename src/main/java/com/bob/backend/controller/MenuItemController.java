@@ -56,7 +56,7 @@ public class MenuItemController {
             @Valid @RequestBody CreateMenuItemRequest request
     ) {
         MenuItemResponse created = menuItemService.create(restaurantId, request);
-        URI location = URI.create("/api/v1/restaurants/" + restaurantId + "/menu-folders/" + created.getFolderId() + "/menu-items/" + created.getId());
+        URI location = URI.create("/api/v1/restaurants/" + restaurantId + "/menu-folders/" + created.folderId() + "/menu-items/" + created.id());
         return ResponseEntity.created(location).body(ApiEnvelope.of(created));
     }
 

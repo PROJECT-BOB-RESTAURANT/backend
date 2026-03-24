@@ -51,9 +51,8 @@ public class MenuFolderController {
             @PathVariable UUID restaurantId,
             @Valid @RequestBody CreateMenuFolderRequest request
     ) {
-        request.setRestaurantId(restaurantId);
-        MenuFolderResponse created = menuFolderService.create(request);
-        URI location = URI.create("/api/v1/restaurants/" + restaurantId + "/menu-folders/" + created.getId());
+        MenuFolderResponse created = menuFolderService.create(restaurantId, request);
+        URI location = URI.create("/api/v1/restaurants/" + restaurantId + "/menu-folders/" + created.id());
         return ResponseEntity.created(location).body(ApiEnvelope.of(created));
     }
 

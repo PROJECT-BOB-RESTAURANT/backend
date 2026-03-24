@@ -34,14 +34,14 @@ public class RestaurantService {
     @Transactional
     public RestaurantResponse create(CreateRestaurantRequest req) {
         RestaurantEntity entity = new RestaurantEntity();
-        entity.setName(req.getName());
+        entity.setName(req.name());
         return restaurantMapper.toResponse(restaurantRepository.save(entity));
     }
 
     @Transactional
     public RestaurantResponse update(UUID id, UpdateRestaurantRequest req) {
         RestaurantEntity entity = getOrThrow(id);
-        if (req.getName() != null) entity.setName(req.getName());
+        if (req.name() != null) entity.setName(req.name());
         return restaurantMapper.toResponse(restaurantRepository.save(entity));
     }
 

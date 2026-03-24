@@ -41,12 +41,12 @@ public class MenuItemService {
 
     @Transactional
     public MenuItemResponse create(UUID restaurantId, CreateMenuItemRequest req) {
-        var folder = menuFolderService.getOrThrow(restaurantId, req.getFolderId());
+        var folder = menuFolderService.getOrThrow(restaurantId, req.folderId());
         MenuItemEntity entity = new MenuItemEntity();
         entity.setFolder(folder);
-        entity.setName(req.getName());
-        entity.setPrice(req.getPrice());
-        entity.setSortOrder(req.getSortOrder() != null ? req.getSortOrder() : 0);
+        entity.setName(req.name());
+        entity.setPrice(req.price());
+        entity.setSortOrder(req.sortOrder() != null ? req.sortOrder() : 0);
         return menuItemMapper.toResponse(menuItemRepository.save(entity));
     }
 
@@ -54,9 +54,9 @@ public class MenuItemService {
     public MenuItemResponse update(UUID restaurantId, UUID folderId, UUID itemId, UpdateMenuItemRequest req) {
         menuFolderService.getOrThrow(restaurantId, folderId);
         MenuItemEntity entity = getOrThrow(folderId, itemId);
-        if (req.getName() != null) entity.setName(req.getName());
-        if (req.getPrice() != null) entity.setPrice(req.getPrice());
-        if (req.getSortOrder() != null) entity.setSortOrder(req.getSortOrder());
+        if (req.name() != null) entity.setName(req.name());
+        if (req.price() != null) entity.setPrice(req.price());
+        if (req.sortOrder() != null) entity.setSortOrder(req.sortOrder());
         return menuItemMapper.toResponse(menuItemRepository.save(entity));
     }
 

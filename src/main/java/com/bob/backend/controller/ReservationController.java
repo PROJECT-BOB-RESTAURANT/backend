@@ -84,7 +84,7 @@ public class ReservationController {
             @Valid @RequestBody CreateReservationRequest request
     ) {
         ReservationResponse created = reservationService.create(request);
-        URI location = URI.create("/api/v1/restaurants/" + restaurantId + "/reservations/" + created.getId());
+        URI location = URI.create("/api/v1/restaurants/" + restaurantId + "/reservations/" + created.id());
         return ResponseEntity.status(HttpStatus.CREATED).location(location).body(ApiEnvelope.of(created));
     }
 

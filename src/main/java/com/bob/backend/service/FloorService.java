@@ -33,28 +33,28 @@ public class FloorService {
     }
 
     @Transactional
-    public FloorResponse create(CreateFloorRequest req) {
-        var restaurant = restaurantService.getOrThrow(req.getRestaurantId());
+    public FloorResponse create(UUID restaurantId, CreateFloorRequest req) {
+        var restaurant = restaurantService.getOrThrow(restaurantId);
         FloorEntity entity = new FloorEntity();
         entity.setRestaurant(restaurant);
-        entity.setName(req.getName());
-        entity.setWidth(req.getWidth());
-        entity.setHeight(req.getHeight());
-        if (req.getCanvasZoom() != null) entity.setCanvasZoom(req.getCanvasZoom());
-        if (req.getCanvasPosX() != null) entity.setCanvasPosX(req.getCanvasPosX());
-        if (req.getCanvasPosY() != null) entity.setCanvasPosY(req.getCanvasPosY());
+        entity.setName(req.name());
+        entity.setWidth(req.width());
+        entity.setHeight(req.height());
+        if (req.canvasZoom() != null) entity.setCanvasZoom(req.canvasZoom());
+        if (req.canvasPosX() != null) entity.setCanvasPosX(req.canvasPosX());
+        if (req.canvasPosY() != null) entity.setCanvasPosY(req.canvasPosY());
         return floorMapper.toResponse(floorRepository.save(entity));
     }
 
     @Transactional
     public FloorResponse update(UUID restaurantId, UUID floorId, UpdateFloorRequest req) {
         FloorEntity entity = getOrThrow(restaurantId, floorId);
-        if (req.getName() != null) entity.setName(req.getName());
-        if (req.getWidth() != null) entity.setWidth(req.getWidth());
-        if (req.getHeight() != null) entity.setHeight(req.getHeight());
-        if (req.getCanvasZoom() != null) entity.setCanvasZoom(req.getCanvasZoom());
-        if (req.getCanvasPosX() != null) entity.setCanvasPosX(req.getCanvasPosX());
-        if (req.getCanvasPosY() != null) entity.setCanvasPosY(req.getCanvasPosY());
+        if (req.name() != null) entity.setName(req.name());
+        if (req.width() != null) entity.setWidth(req.width());
+        if (req.height() != null) entity.setHeight(req.height());
+        if (req.canvasZoom() != null) entity.setCanvasZoom(req.canvasZoom());
+        if (req.canvasPosX() != null) entity.setCanvasPosX(req.canvasPosX());
+        if (req.canvasPosY() != null) entity.setCanvasPosY(req.canvasPosY());
         return floorMapper.toResponse(floorRepository.save(entity));
     }
 

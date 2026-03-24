@@ -44,19 +44,19 @@ public class FloorObjectService {
     }
 
     @Transactional
-    public FloorObjectResponse create(UUID restaurantId, CreateFloorObjectRequest req) {
-        var floor = floorService.getOrThrow(restaurantId, req.getFloorId());
+    public FloorObjectResponse create(UUID restaurantId, UUID floorId, CreateFloorObjectRequest req) {
+        var floor = floorService.getOrThrow(restaurantId, floorId);
         FloorObjectEntity entity = new FloorObjectEntity();
         entity.setFloor(floor);
-        entity.setType(req.getType());
-        entity.setX(req.getX());
-        entity.setY(req.getY());
-        entity.setWidth(req.getWidth());
-        entity.setHeight(req.getHeight());
-        if (req.getRotation() != null) entity.setRotation(req.getRotation());
-        if (req.getScaleX() != null) entity.setScaleX(req.getScaleX());
-        if (req.getScaleY() != null) entity.setScaleY(req.getScaleY());
-        if (req.getMetadata() != null) entity.setMetadata(req.getMetadata());
+        entity.setType(req.type());
+        entity.setX(req.x());
+        entity.setY(req.y());
+        entity.setWidth(req.width());
+        entity.setHeight(req.height());
+        if (req.rotation() != null) entity.setRotation(req.rotation());
+        if (req.scaleX() != null) entity.setScaleX(req.scaleX());
+        if (req.scaleY() != null) entity.setScaleY(req.scaleY());
+        if (req.metadata() != null) entity.setMetadata(req.metadata());
         return floorObjectMapper.toResponse(floorObjectRepository.save(entity));
     }
 
@@ -64,15 +64,15 @@ public class FloorObjectService {
     public FloorObjectResponse update(UUID restaurantId, UUID floorId, UUID objectId, UpdateFloorObjectRequest req) {
         floorService.getOrThrow(restaurantId, floorId);
         FloorObjectEntity entity = getOrThrow(floorId, objectId);
-        if (req.getType() != null) entity.setType(req.getType());
-        if (req.getX() != null) entity.setX(req.getX());
-        if (req.getY() != null) entity.setY(req.getY());
-        if (req.getWidth() != null) entity.setWidth(req.getWidth());
-        if (req.getHeight() != null) entity.setHeight(req.getHeight());
-        if (req.getRotation() != null) entity.setRotation(req.getRotation());
-        if (req.getScaleX() != null) entity.setScaleX(req.getScaleX());
-        if (req.getScaleY() != null) entity.setScaleY(req.getScaleY());
-        if (req.getMetadata() != null) entity.setMetadata(req.getMetadata());
+        if (req.type() != null) entity.setType(req.type());
+        if (req.x() != null) entity.setX(req.x());
+        if (req.y() != null) entity.setY(req.y());
+        if (req.width() != null) entity.setWidth(req.width());
+        if (req.height() != null) entity.setHeight(req.height());
+        if (req.rotation() != null) entity.setRotation(req.rotation());
+        if (req.scaleX() != null) entity.setScaleX(req.scaleX());
+        if (req.scaleY() != null) entity.setScaleY(req.scaleY());
+        if (req.metadata() != null) entity.setMetadata(req.metadata());
         return floorObjectMapper.toResponse(floorObjectRepository.save(entity));
     }
 
@@ -85,9 +85,8 @@ public class FloorObjectService {
 
     @Transactional
     public List<FloorObjectResponse> bulkUpsert(UUID restaurantId, UUID floorId, List<CreateFloorObjectRequest> requests) {
-        requests.forEach(r -> r.setFloorId(floorId));
         return requests.stream()
-                .map(r -> create(restaurantId, r))
+                .map(r -> create(restaurantId, floorId, r))
                 .toList();
     }
 

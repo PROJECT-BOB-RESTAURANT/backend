@@ -33,20 +33,20 @@ public class WorkerService {
     }
 
     @Transactional
-    public WorkerResponse create(CreateWorkerRequest req) {
-        var restaurant = restaurantService.getOrThrow(req.getRestaurantId());
+    public WorkerResponse create(UUID restaurantId, CreateWorkerRequest req) {
+        var restaurant = restaurantService.getOrThrow(restaurantId);
         WorkerEntity entity = new WorkerEntity();
         entity.setRestaurant(restaurant);
-        entity.setName(req.getName());
-        entity.setRole(req.getRole());
+        entity.setName(req.name());
+        entity.setRole(req.role());
         return workerMapper.toResponse(workerRepository.save(entity));
     }
 
     @Transactional
     public WorkerResponse update(UUID restaurantId, UUID workerId, UpdateWorkerRequest req) {
         WorkerEntity entity = getOrThrow(restaurantId, workerId);
-        if (req.getName() != null) entity.setName(req.getName());
-        if (req.getRole() != null) entity.setRole(req.getRole());
+        if (req.name() != null) entity.setName(req.name());
+        if (req.role() != null) entity.setRole(req.role());
         return workerMapper.toResponse(workerRepository.save(entity));
     }
 
