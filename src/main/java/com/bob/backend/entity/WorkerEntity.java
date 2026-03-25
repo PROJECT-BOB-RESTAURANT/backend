@@ -17,7 +17,8 @@ import java.util.UUID;
 @AllArgsConstructor
 @Entity
 @Table(name = "worker", indexes = {
-        @Index(name = "idx_worker_restaurant", columnList = "restaurant_id")
+        @Index(name = "idx_worker_restaurant", columnList = "restaurant_id"),
+        @Index(name = "idx_worker_user", columnList = "user_id")
 })
 public class WorkerEntity {
     @Id
@@ -29,6 +30,11 @@ public class WorkerEntity {
     @JoinColumn(name = "restaurant_id", nullable = false)
     @OnDelete(action = OnDeleteAction.CASCADE)
     private RestaurantEntity restaurant;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
+    private UserEntity user;
 
     @Column(length = 120, nullable = false)
     private String name;

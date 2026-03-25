@@ -81,6 +81,8 @@ Flyway migrations:
 - `V2__seed_initial_data.sql` - initial records
 - `V3__normalize_seed_floor_object_types.sql` - floor object type normalization
 - `V4__seed_additional_floor_layout_objects.sql` - additional floor-object data
+- `V5__add_user_table_and_worker_foreign_key.sql` - user table and worker-user relation
+- `V6__seed_users_and_link_to_workers.sql` - seeded users, roles, and worker links
 
 If migration state gets stuck after a failed run, clean the target DB objects and rerun, or repair schema history with valid DB credentials.
 
@@ -92,10 +94,13 @@ Authentication:
 
 - HTTP Basic auth is enabled.
 - Role-based authorization is active.
-- Default in-memory users:
-  - `admin` / `admin123` -> role `ADMIN`
-  - `manager` / `manager123` -> role `MANAGER`
-  - `staff` / `staff123` -> role `STAFF`
+- Authentication users are loaded from the database `user` table.
+- User role values used for auth: `ADMIN`, `MANAGER`, `STAFF`.
+- Optional credential-check endpoint is available at `POST /api/v1/auth/login`.
+- Seeded demo users (all password: `password`):
+  - `jack` -> role `ADMIN`
+  - `alice`, `eve` -> role `MANAGER`
+  - `bob`, `charlie`, `david`, `frank`, `grace`, `henry`, `ivy` -> role `STAFF`
 
 Role behavior:
 
@@ -122,8 +127,34 @@ Create request body examples (current contract):
 
 ```json
 {
+  "userId": "00000000-0000-0000-0000-000000000000",
   "name": "Alice Anderson",
   "role": "WAITER"
+}
+```
+
+- `POST /api/v1/auth/login`
+
+```json
+{
+  "username": "jack",
+  "password": "password"
+}
+```
+
+Response:
+
+```json
+{
+  "data": {
+    "id": "00000000-0000-0000-0000-000000000000",
+    "username": "jack",
+    "role": "ADMIN"
+  },
+  "meta": {
+    "requestId": null,
+    "timestamp": "2026-03-24T12:00:00Z"
+  }
 }
 ```
 
