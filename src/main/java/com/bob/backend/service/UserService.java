@@ -1,8 +1,8 @@
 package com.bob.backend.service;
 
 import com.bob.backend.dto.CreateUserRequest;
-import com.bob.backend.dto.LoginResponse;
 import com.bob.backend.dto.LoginRequest;
+import com.bob.backend.dto.TokenResponse;
 import com.bob.backend.dto.UserResponse;
 import com.bob.backend.entity.UserEntity;
 import com.bob.backend.exception.custom.InvalidCredentialsException;
@@ -10,6 +10,7 @@ import com.bob.backend.exception.custom.NotFoundException;
 import com.bob.backend.mapper.UserMapper;
 import com.bob.backend.model.UserRole;
 import com.bob.backend.repository.UserRepository;
+import com.bob.backend.security.JwtTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -25,6 +26,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
+    private final JwtTokenService jwtTokenService;
 
     public UserResponse create(CreateUserRequest request) {
         if (userRepository.existsByUsername(request.username())) {
@@ -46,6 +48,7 @@ public class UserService {
         return userMapper.toResponse(user);
     }
 
+<<<<<<< HEAD
     public List<UserResponse> listUsers(String query) {
         String normalized = query == null ? "" : query.trim();
         List<UserEntity> users = normalized.isEmpty()
@@ -56,6 +59,9 @@ public class UserService {
     }
 
     public LoginResponse login(LoginRequest request) {
+=======
+    public TokenResponse login(LoginRequest request) {
+>>>>>>> 5d08642269fb0919938c1b5270a50b19fbc205c0
         UserEntity user = userRepository.findByUsername(request.username())
                 .orElseThrow(() -> new InvalidCredentialsException("Invalid username or password"));
 
@@ -63,7 +69,16 @@ public class UserService {
             throw new InvalidCredentialsException("Invalid username or password");
         }
 
-        return userMapper.toLoginResponse(user);
+        String token = jwtTokenService.generateToken(user);
+
+        return new TokenResponse(
+                token,
+                "Bearer",
+                jwtTokenService.extractExpiresAt(token),
+                user.getId(),
+                user.getUsername(),
+                user.getRole()
+        );
     }
 
     public UserEntity findByIdEntity(UUID userId) {

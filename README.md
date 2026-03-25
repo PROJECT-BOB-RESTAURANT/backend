@@ -93,13 +93,18 @@ Base path: `/api/v1`
 
 Authentication:
 
-- HTTP Basic auth is enabled.
+- JWT Bearer authentication is enabled.
 - Role-based authorization is active.
 - Authentication users are loaded from the database `user` table.
 - User role values used for auth: `ADMIN`, `MANAGER`, `STAFF`.
+<<<<<<< HEAD
 - Optional credential-check endpoint is available at `POST /api/v1/auth/login`.
 - Admin-only user search/list endpoint is available at `GET /api/v1/auth/users?query=`.
 - Seeded demo users (all password: `Secret123`):
+=======
+- Login endpoint is available at `POST /api/v1/auth/login` and returns a JWT token.
+- Seeded demo users (all password: `password`):
+>>>>>>> 5d08642269fb0919938c1b5270a50b19fbc205c0
   - `jack` -> role `ADMIN`
   - `alice`, `eve` -> role `MANAGER`
   - `bob`, `charlie`, `david`, `frank`, `grace`, `henry`, `ivy` -> role `STAFF`
@@ -149,7 +154,10 @@ Response:
 ```json
 {
   "data": {
-    "id": "00000000-0000-0000-0000-000000000000",
+    "token": "<jwt-token>",
+    "tokenType": "Bearer",
+    "expiresAt": "2026-03-25T12:00:00Z",
+    "userId": "00000000-0000-0000-0000-000000000000",
     "username": "jack",
     "role": "ADMIN"
   },
@@ -158,6 +166,12 @@ Response:
     "timestamp": "2026-03-24T12:00:00Z"
   }
 }
+```
+
+Authenticated API calls must send:
+
+```text
+Authorization: Bearer <jwt-token>
 ```
 
 - `POST /api/v1/restaurants/{restaurantId}/floors`

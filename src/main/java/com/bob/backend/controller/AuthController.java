@@ -2,7 +2,7 @@ package com.bob.backend.controller;
 
 import com.bob.backend.dto.CreateUserRequest;
 import com.bob.backend.dto.LoginRequest;
-import com.bob.backend.dto.LoginResponse;
+import com.bob.backend.dto.TokenResponse;
 import com.bob.backend.dto.UserResponse;
 import com.bob.backend.exception.api.ApiEnvelope;
 import com.bob.backend.service.UserService;
@@ -31,9 +31,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<ApiEnvelope<LoginResponse>> login(@Valid @RequestBody LoginRequest request) {
-        LoginResponse user = userService.login(request);
-        return ResponseEntity.ok(ApiEnvelope.of(user));
+    public ResponseEntity<ApiEnvelope<TokenResponse>> login(@Valid @RequestBody LoginRequest request) {
+        TokenResponse token = userService.login(request);
+        return ResponseEntity.ok(ApiEnvelope.of(token));
     }
 
     @PostMapping("/register")
