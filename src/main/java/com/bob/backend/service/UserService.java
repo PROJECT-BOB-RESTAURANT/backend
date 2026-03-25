@@ -15,6 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -43,6 +44,15 @@ public class UserService {
         UserEntity user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
         return userMapper.toResponse(user);
+    }
+
+    public List<UserResponse> listUsers(String query) {
+        String normalized = query == null ? "" : query.trim();
+        List<UserEntity> users = normalized.isEmpty()
+                ? userRepository.findAll().stream().sorted((a, b) -> a.getUsername().compareToIgnoreCase(b.getUsername())).toList()
+                : userRepository.findByUsernameContainingIgnoreCaseOrderByUsernameAsc(normalized);
+
+        return users.stream().map(userMapper::toResponse).toList();
     }
 
     public LoginResponse login(LoginRequest request) {

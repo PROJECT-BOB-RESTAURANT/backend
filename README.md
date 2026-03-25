@@ -83,6 +83,7 @@ Flyway migrations:
 - `V4__seed_additional_floor_layout_objects.sql` - additional floor-object data
 - `V5__add_user_table_and_worker_foreign_key.sql` - user table and worker-user relation
 - `V6__seed_users_and_link_to_workers.sql` - seeded users, roles, and worker links
+- `V7__reset_seed_user_passwords.sql` - reset seeded user passwords to a known BCrypt value
 
 If migration state gets stuck after a failed run, clean the target DB objects and rerun, or repair schema history with valid DB credentials.
 
@@ -97,7 +98,8 @@ Authentication:
 - Authentication users are loaded from the database `user` table.
 - User role values used for auth: `ADMIN`, `MANAGER`, `STAFF`.
 - Optional credential-check endpoint is available at `POST /api/v1/auth/login`.
-- Seeded demo users (all password: `password`):
+- Admin-only user search/list endpoint is available at `GET /api/v1/auth/users?query=`.
+- Seeded demo users (all password: `Secret123`):
   - `jack` -> role `ADMIN`
   - `alice`, `eve` -> role `MANAGER`
   - `bob`, `charlie`, `david`, `frank`, `grace`, `henry`, `ivy` -> role `STAFF`

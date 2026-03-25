@@ -75,6 +75,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/auth/users/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/restaurants/*/reservations/**",
                                 "/api/v1/restaurants/*/tables/**"

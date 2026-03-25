@@ -13,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -20,6 +21,14 @@ import java.net.URI;
 @Validated
 public class AuthController {
     private final UserService userService;
+
+    @GetMapping("/users")
+    public ResponseEntity<ApiEnvelope<List<UserResponse>>> listUsers(
+            @RequestParam(name = "query", required = false) String query
+    ) {
+        List<UserResponse> users = userService.listUsers(query);
+        return ResponseEntity.ok(ApiEnvelope.of(users));
+    }
 
     @PostMapping("/login")
     public ResponseEntity<ApiEnvelope<LoginResponse>> login(@Valid @RequestBody LoginRequest request) {
