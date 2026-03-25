@@ -1,6 +1,7 @@
 package com.bob.backend.exception.api;
 
 import com.bob.backend.exception.custom.ConflictException;
+import com.bob.backend.exception.custom.InvalidCredentialsException;
 import com.bob.backend.exception.custom.NotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -36,6 +37,12 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiErrorEnvelope> handleConflict(ConflictException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorEnvelope.of("CONFLICT", ex.getMessage(), List.of()));
+    }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiErrorEnvelope> handleInvalidCredentials(InvalidCredentialsException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ApiErrorEnvelope.of("INVALID_CREDENTIALS", ex.getMessage(), List.of()));
     }
 
     @ExceptionHandler(Exception.class)

@@ -1,0 +1,68 @@
+package com.bob.backend.service;
+
+import com.bob.backend.dto.CreateUserRequest;
+import com.bob.backend.dto.LoginResponse;
+import com.bob.backend.dto.LoginRequest;
+import com.bob.backend.dto.UserResponse;
+import com.bob.backend.entity.UserEntity;
+import com.bob.backend.exception.custom.InvalidCredentialsException;
+import com.bob.backend.exception.custom.NotFoundException;
+import com.bob.backend.mapper.UserMapper;
+import com.bob.backend.model.UserRole;
+import com.bob.backend.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+@Transactional
+public class UserService {
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
+
+    public UserResponse create(CreateUserRequest request) {
+        if (userRepository.existsByUsername(request.username())) {
+            throw new IllegalArgumentException("Username already exists");
+        }
+
+        UserEntity user = new UserEntity();
+        user.setUsername(request.username());
+        user.setPassword(passwordEncoder.encode(request.password()));
+        user.setRole(request.role() == null ? UserRole.STAFF : request.role());
+
+        UserEntity saved = userRepository.save(user);
+        return userMapper.toResponse(saved);
+    }
+
+    public UserResponse findById(UUID userId) {
+        UserEntity user = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+        return userMapper.toResponse(user);
+    }
+
+    public LoginResponse login(LoginRequest request) {
+        UserEntity user = userRepository.findByUsername(request.username())
+                .orElseThrow(() -> new InvalidCredentialsException("Invalid username or password"));
+
+        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+            throw new InvalidCredentialsException("Invalid username or password");
+        }
+
+        return userMapper.toLoginResponse(user);
+    }
+
+    public UserEntity findByIdEntity(UUID userId) {
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+    }
+}
+
+
+
+
+

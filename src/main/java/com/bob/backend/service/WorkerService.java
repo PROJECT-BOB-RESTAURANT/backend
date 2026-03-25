@@ -21,6 +21,7 @@ public class WorkerService {
 
     private final WorkerRepository workerRepository;
     private final RestaurantService restaurantService;
+    private final UserService userService;
     private final WorkerMapper workerMapper;
 
     public List<WorkerResponse> findByRestaurant(UUID restaurantId) {
@@ -35,8 +36,11 @@ public class WorkerService {
     @Transactional
     public WorkerResponse create(UUID restaurantId, CreateWorkerRequest req) {
         var restaurant = restaurantService.getOrThrow(restaurantId);
+        var user = userService.findByIdEntity(req.userId());
+
         WorkerEntity entity = new WorkerEntity();
         entity.setRestaurant(restaurant);
+        entity.setUser(user);
         entity.setName(req.name());
         entity.setRole(req.role());
         return workerMapper.toResponse(workerRepository.save(entity));

@@ -1,7 +1,9 @@
 package com.bob.backend.config;
 
+import com.bob.backend.entity.UserEntity;
 import com.bob.backend.exception.api.ApiError;
 import com.bob.backend.exception.api.ApiErrorEnvelope;
+import com.bob.backend.repository.UserRepository;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -16,11 +18,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.User;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 import java.io.IOException;
@@ -44,23 +45,16 @@ public class SecurityConfig {
 
 
     @Bean
-    public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-        UserDetails admin = User.withUsername("admin")
-                .password(passwordEncoder.encode("admin123"))
-                .roles("ADMIN")
-                .build();
+    public UserDetailsService userDetailsService(UserRepository userRepository) {
+        return username -> {
+            UserEntity user = userRepository.findByUsername(username)
+                    .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
 
-        UserDetails manager = User.withUsername("manager")
-                .password(passwordEncoder.encode("manager123"))
-                .roles("MANAGER")
-                .build();
-
-        UserDetails staff = User.withUsername("staff")
-                .password(passwordEncoder.encode("staff123"))
-                .roles("STAFF")
-                .build();
-
-        return new InMemoryUserDetailsManager(admin, manager, staff);
+            return User.withUsername(user.getUsername())
+                    .password(user.getPassword())
+                    .roles(user.getRole().name())
+                    .build();
+        };
     }
 
     @Bean
@@ -79,6 +73,8 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/restaurants/*/reservations/**",
                                 "/api/v1/restaurants/*/tables/**"
