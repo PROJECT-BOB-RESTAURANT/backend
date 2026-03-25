@@ -48,7 +48,6 @@ public class UserService {
         return userMapper.toResponse(user);
     }
 
-<<<<<<< HEAD
     public List<UserResponse> listUsers(String query) {
         String normalized = query == null ? "" : query.trim();
         List<UserEntity> users = normalized.isEmpty()
@@ -58,10 +57,7 @@ public class UserService {
         return users.stream().map(userMapper::toResponse).toList();
     }
 
-    public LoginResponse login(LoginRequest request) {
-=======
     public TokenResponse login(LoginRequest request) {
->>>>>>> 5d08642269fb0919938c1b5270a50b19fbc205c0
         UserEntity user = userRepository.findByUsername(request.username())
                 .orElseThrow(() -> new InvalidCredentialsException("Invalid username or password"));
 

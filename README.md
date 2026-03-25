@@ -97,9 +97,10 @@ Authentication:
 - Role-based authorization is active.
 - Authentication users are loaded from the database `user` table.
 - User role values used for auth: `ADMIN`, `MANAGER`, `STAFF`.
+- Worker assignment role values: `ADMIN`, `MANAGER`, `STAFF`.
 <<<<<<< HEAD
 - Optional credential-check endpoint is available at `POST /api/v1/auth/login`.
-- Admin-only user search/list endpoint is available at `GET /api/v1/auth/users?query=`.
+- Admin/Manager user search/list endpoint is available at `GET /api/v1/auth/users?query=`.
 - Seeded demo users (all password: `Secret123`):
 =======
 - Login endpoint is available at `POST /api/v1/auth/login` and returns a JWT token.

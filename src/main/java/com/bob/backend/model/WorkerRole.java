@@ -1,7 +1,7 @@
 package com.bob.backend.model;
 
 public enum WorkerRole {
-    WAITER,
+    ADMIN,
     MANAGER,
-    CHEF
+    STAFF
 }
