@@ -23,4 +23,3 @@ public class FloorResponse {
     private Instant createdAt;
     private Instant updatedAt;
 }
-

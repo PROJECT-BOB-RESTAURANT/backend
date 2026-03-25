@@ -5,6 +5,7 @@ import com.bob.backend.dto.OpeningHourResponse;
 import com.bob.backend.dto.UpdateOpeningHourRequest;
 import com.bob.backend.entity.OpeningHourEntity;
 import com.bob.backend.exception.custom.NotFoundException;
+import com.bob.backend.mapper.OpeningHourMapper;
 import com.bob.backend.repository.OpeningHourRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,15 +21,16 @@ public class OpeningHourService {
 
     private final OpeningHourRepository openingHourRepository;
     private final RestaurantService restaurantService;
+    private final OpeningHourMapper openingHourMapper;
 
     public List<OpeningHourResponse> findByRestaurant(UUID restaurantId) {
         return openingHourRepository.findByRestaurantIdOrderByDayOfWeekAsc(restaurantId)
-                .stream().map(this::toResponse).toList();
+                .stream().map(openingHourMapper::toResponse).toList();
     }
 
     public OpeningHourResponse findByRestaurantAndDay(UUID restaurantId, short dayOfWeek) {
         return openingHourRepository.findByRestaurantIdAndDayOfWeek(restaurantId, dayOfWeek)
-                .map(this::toResponse)
+                .map(openingHourMapper::toResponse)
                 .orElseThrow(() -> new NotFoundException(
                         "Opening hour not found for restaurant " + restaurantId + " day " + dayOfWeek));
     }
@@ -44,7 +46,7 @@ public class OpeningHourService {
         entity.setOpenTime(req.getOpenTime());
         entity.setCloseTime(req.getCloseTime());
         if (req.getClosed() != null) entity.setClosed(req.getClosed());
-        return toResponse(openingHourRepository.save(entity));
+        return openingHourMapper.toResponse(openingHourRepository.save(entity));
     }
 
     @Transactional
@@ -63,7 +65,7 @@ public class OpeningHourService {
         if (req.getOpenTime() != null) entity.setOpenTime(req.getOpenTime());
         if (req.getCloseTime() != null) entity.setCloseTime(req.getCloseTime());
         if (req.getClosed() != null) entity.setClosed(req.getClosed());
-        return toResponse(openingHourRepository.save(entity));
+        return openingHourMapper.toResponse(openingHourRepository.save(entity));
     }
 
     @Transactional
@@ -72,15 +74,4 @@ public class OpeningHourService {
         openingHourRepository.deleteByRestaurantId(restaurantId);
     }
 
-    private OpeningHourResponse toResponse(OpeningHourEntity e) {
-        return new OpeningHourResponse(
-                e.getId(),
-                e.getRestaurant().getId(),
-                e.getDayOfWeek(),
-                e.getOpenTime(),
-                e.getCloseTime(),
-                e.isClosed()
-        );
-    }
 }
-

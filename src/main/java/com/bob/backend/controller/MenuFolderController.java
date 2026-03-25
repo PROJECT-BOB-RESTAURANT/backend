@@ -84,4 +84,3 @@ public class MenuFolderController {
         return ResponseEntity.ok(ApiEnvelope.of(tree));
     }
 }
-

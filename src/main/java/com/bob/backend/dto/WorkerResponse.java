@@ -18,4 +18,3 @@ public class WorkerResponse {
     private WorkerRole role;
     private Instant createdAt;
 }
-

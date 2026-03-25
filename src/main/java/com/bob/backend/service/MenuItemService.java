@@ -5,6 +5,7 @@ import com.bob.backend.dto.MenuItemResponse;
 import com.bob.backend.dto.UpdateMenuItemRequest;
 import com.bob.backend.entity.MenuItemEntity;
 import com.bob.backend.exception.custom.NotFoundException;
+import com.bob.backend.mapper.MenuItemMapper;
 import com.bob.backend.repository.MenuItemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,21 +21,22 @@ public class MenuItemService {
 
     private final MenuItemRepository menuItemRepository;
     private final MenuFolderService menuFolderService;
+    private final MenuItemMapper menuItemMapper;
 
     public List<MenuItemResponse> findByFolder(UUID restaurantId, UUID folderId) {
         menuFolderService.getOrThrow(restaurantId, folderId);
         return menuItemRepository.findByFolderIdOrderBySortOrderAscNameAsc(folderId)
-                .stream().map(this::toResponse).toList();
+                .stream().map(menuItemMapper::toResponse).toList();
     }
 
     public List<MenuItemResponse> findAllByRestaurant(UUID restaurantId) {
         return menuItemRepository.findAllByRestaurantId(restaurantId)
-                .stream().map(this::toResponse).toList();
+                .stream().map(menuItemMapper::toResponse).toList();
     }
 
     public MenuItemResponse findById(UUID restaurantId, UUID folderId, UUID itemId) {
         menuFolderService.getOrThrow(restaurantId, folderId);
-        return toResponse(getOrThrow(folderId, itemId));
+        return menuItemMapper.toResponse(getOrThrow(folderId, itemId));
     }
 
     @Transactional
@@ -45,7 +47,7 @@ public class MenuItemService {
         entity.setName(req.getName());
         entity.setPrice(req.getPrice());
         entity.setSortOrder(req.getSortOrder() != null ? req.getSortOrder() : 0);
-        return toResponse(menuItemRepository.save(entity));
+        return menuItemMapper.toResponse(menuItemRepository.save(entity));
     }
 
     @Transactional
@@ -55,7 +57,7 @@ public class MenuItemService {
         if (req.getName() != null) entity.setName(req.getName());
         if (req.getPrice() != null) entity.setPrice(req.getPrice());
         if (req.getSortOrder() != null) entity.setSortOrder(req.getSortOrder());
-        return toResponse(menuItemRepository.save(entity));
+        return menuItemMapper.toResponse(menuItemRepository.save(entity));
     }
 
     @Transactional
@@ -70,15 +72,4 @@ public class MenuItemService {
                 .orElseThrow(() -> new NotFoundException("Menu item not found: " + itemId));
     }
 
-    private MenuItemResponse toResponse(MenuItemEntity e) {
-        return new MenuItemResponse(
-                e.getId(),
-                e.getFolder().getId(),
-                e.getName(),
-                e.getPrice(),
-                e.getSortOrder(),
-                e.getCreatedAt()
-        );
-    }
 }
-

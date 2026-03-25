@@ -19,4 +19,3 @@ public class TableOrderResponse {
     private Instant createdAt;
     private Instant closedAt;
 }
-

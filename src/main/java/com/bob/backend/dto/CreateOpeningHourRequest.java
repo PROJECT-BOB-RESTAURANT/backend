@@ -41,5 +41,3 @@ public class CreateOpeningHourRequest {
         return closeTime.isAfter(openTime);
     }
 }
-
-

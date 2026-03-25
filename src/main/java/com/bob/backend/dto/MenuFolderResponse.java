@@ -18,4 +18,3 @@ public class MenuFolderResponse {
     private int sortOrder;
     private Instant createdAt;
 }
-

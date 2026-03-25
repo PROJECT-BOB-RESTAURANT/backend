@@ -18,4 +18,3 @@ public class OpeningHourResponse {
     private LocalTime closeTime;
     private boolean closed;
 }
-

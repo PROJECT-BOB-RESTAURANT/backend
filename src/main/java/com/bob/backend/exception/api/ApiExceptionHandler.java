@@ -48,4 +48,3 @@ public class ApiExceptionHandler {
         return new ApiError.Detail(error.getField(), error.getDefaultMessage());
     }
 }
-

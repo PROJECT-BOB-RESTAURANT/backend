@@ -85,4 +85,3 @@ public class FloorObjectController {
          return ResponseEntity.ok(ApiEnvelope.of(updated));
      }
 }
-

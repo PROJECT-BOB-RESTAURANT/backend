@@ -5,6 +5,7 @@ import com.bob.backend.dto.UpdateWorkerRequest;
 import com.bob.backend.dto.WorkerResponse;
 import com.bob.backend.entity.WorkerEntity;
 import com.bob.backend.exception.custom.NotFoundException;
+import com.bob.backend.mapper.WorkerMapper;
 import com.bob.backend.repository.WorkerRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,14 +21,15 @@ public class WorkerService {
 
     private final WorkerRepository workerRepository;
     private final RestaurantService restaurantService;
+    private final WorkerMapper workerMapper;
 
     public List<WorkerResponse> findByRestaurant(UUID restaurantId) {
         return workerRepository.findByRestaurantIdOrderByNameAsc(restaurantId)
-                .stream().map(this::toResponse).toList();
+                .stream().map(workerMapper::toResponse).toList();
     }
 
     public WorkerResponse findById(UUID restaurantId, UUID workerId) {
-        return toResponse(getOrThrow(restaurantId, workerId));
+        return workerMapper.toResponse(getOrThrow(restaurantId, workerId));
     }
 
     @Transactional
@@ -37,7 +39,7 @@ public class WorkerService {
         entity.setRestaurant(restaurant);
         entity.setName(req.getName());
         entity.setRole(req.getRole());
-        return toResponse(workerRepository.save(entity));
+        return workerMapper.toResponse(workerRepository.save(entity));
     }
 
     @Transactional
@@ -45,7 +47,7 @@ public class WorkerService {
         WorkerEntity entity = getOrThrow(restaurantId, workerId);
         if (req.getName() != null) entity.setName(req.getName());
         if (req.getRole() != null) entity.setRole(req.getRole());
-        return toResponse(workerRepository.save(entity));
+        return workerMapper.toResponse(workerRepository.save(entity));
     }
 
     @Transactional
@@ -64,8 +66,4 @@ public class WorkerService {
                 .orElseThrow(() -> new NotFoundException("Worker not found: " + workerId));
     }
 
-    private WorkerResponse toResponse(WorkerEntity e) {
-        return new WorkerResponse(e.getId(), e.getRestaurant().getId(), e.getName(), e.getRole(), e.getCreatedAt());
-    }
 }
-

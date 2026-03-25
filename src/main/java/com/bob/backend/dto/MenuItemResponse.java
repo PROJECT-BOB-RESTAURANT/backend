@@ -19,4 +19,3 @@ public class MenuItemResponse {
     private int sortOrder;
     private Instant createdAt;
 }
-

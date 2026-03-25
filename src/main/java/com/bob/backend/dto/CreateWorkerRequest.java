@@ -24,4 +24,3 @@ public class CreateWorkerRequest {
     @NotNull
     private WorkerRole role;
 }
-

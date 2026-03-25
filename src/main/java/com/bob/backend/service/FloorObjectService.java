@@ -5,6 +5,7 @@ import com.bob.backend.dto.FloorObjectResponse;
 import com.bob.backend.dto.UpdateFloorObjectRequest;
 import com.bob.backend.entity.FloorObjectEntity;
 import com.bob.backend.exception.custom.NotFoundException;
+import com.bob.backend.mapper.FloorObjectMapper;
 import com.bob.backend.repository.FloorObjectRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,16 +30,17 @@ public class FloorObjectService {
 
     private final FloorObjectRepository floorObjectRepository;
     private final FloorService floorService;
+    private final FloorObjectMapper floorObjectMapper;
 
     public List<FloorObjectResponse> findByFloor(UUID restaurantId, UUID floorId) {
         floorService.getOrThrow(restaurantId, floorId);
         return floorObjectRepository.findByFloorId(floorId)
-                .stream().map(this::toResponse).toList();
+                .stream().map(floorObjectMapper::toResponse).toList();
     }
 
     public FloorObjectResponse findById(UUID restaurantId, UUID floorId, UUID objectId) {
         floorService.getOrThrow(restaurantId, floorId);
-        return toResponse(getOrThrow(floorId, objectId));
+        return floorObjectMapper.toResponse(getOrThrow(floorId, objectId));
     }
 
     @Transactional
@@ -55,7 +57,7 @@ public class FloorObjectService {
         if (req.getScaleX() != null) entity.setScaleX(req.getScaleX());
         if (req.getScaleY() != null) entity.setScaleY(req.getScaleY());
         if (req.getMetadata() != null) entity.setMetadata(req.getMetadata());
-        return toResponse(floorObjectRepository.save(entity));
+        return floorObjectMapper.toResponse(floorObjectRepository.save(entity));
     }
 
     @Transactional
@@ -71,7 +73,7 @@ public class FloorObjectService {
         if (req.getScaleX() != null) entity.setScaleX(req.getScaleX());
         if (req.getScaleY() != null) entity.setScaleY(req.getScaleY());
         if (req.getMetadata() != null) entity.setMetadata(req.getMetadata());
-        return toResponse(floorObjectRepository.save(entity));
+        return floorObjectMapper.toResponse(floorObjectRepository.save(entity));
     }
 
     @Transactional
@@ -99,22 +101,4 @@ public class FloorObjectService {
                 .orElseThrow(() -> new NotFoundException("Floor object not found: " + objectId));
     }
 
-    private FloorObjectResponse toResponse(FloorObjectEntity e) {
-        return new FloorObjectResponse(
-                e.getId(),
-                e.getFloor().getId(),
-                e.getType(),
-                e.getX(),
-                e.getY(),
-                e.getWidth(),
-                e.getHeight(),
-                e.getRotation(),
-                e.getScaleX(),
-                e.getScaleY(),
-                e.getMetadata(),
-                e.getCreatedAt(),
-                e.getUpdatedAt()
-        );
-    }
 }
-

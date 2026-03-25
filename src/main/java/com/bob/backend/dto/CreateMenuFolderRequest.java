@@ -26,4 +26,3 @@ public class CreateMenuFolderRequest {
     @PositiveOrZero
     private Integer sortOrder;
 }
-

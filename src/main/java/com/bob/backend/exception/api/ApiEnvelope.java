@@ -13,4 +13,3 @@ public record ApiEnvelope<T>(
 
     public record Meta(String requestId, Instant timestamp) {}
 }
-

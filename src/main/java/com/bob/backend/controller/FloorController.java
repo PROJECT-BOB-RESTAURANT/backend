@@ -68,4 +68,3 @@ public class FloorController {
         return ResponseEntity.noContent().build();
     }
 }
-

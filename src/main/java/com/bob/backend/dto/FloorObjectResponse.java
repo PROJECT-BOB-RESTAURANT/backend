@@ -26,5 +26,3 @@ public class FloorObjectResponse {
     private Instant createdAt;
     private Instant updatedAt;
 }
-
-

@@ -9,4 +9,3 @@ public record ApiError(
 ) {
     public record Detail(String field, String issue) {}
 }
-
