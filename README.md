@@ -88,6 +88,21 @@ If migration state gets stuck after a failed run, clean the target DB objects an
 
 Base path: `/api/v1`
 
+Authentication:
+
+- HTTP Basic auth is enabled.
+- Role-based authorization is active.
+- Default in-memory users:
+  - `admin` / `admin123` -> role `ADMIN`
+  - `manager` / `manager123` -> role `MANAGER`
+  - `staff` / `staff123` -> role `STAFF`
+
+Role behavior:
+
+- `GET /api/v1/**` -> `ADMIN`, `MANAGER`, `STAFF`
+- Reservation and table order writes (`POST`, `PATCH`, `DELETE` under `/api/v1/restaurants/*/reservations/**` and `/api/v1/restaurants/*/tables/**`) -> `ADMIN`, `MANAGER`, `STAFF`
+- Other writes (`POST`, `PUT`, `PATCH`, `DELETE` under `/api/v1/**`) -> `ADMIN`, `MANAGER`
+
 DTO conventions:
 
 - Request/response DTOs are Java `record` types.
