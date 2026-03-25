@@ -45,9 +45,13 @@ public class OpeningHourController {
             @PathVariable short dayOfWeek,
             @Valid @RequestBody CreateOpeningHourRequest request
     ) {
-        request.setRestaurantId(restaurantId);
-        request.setDayOfWeek(dayOfWeek);
-        OpeningHourResponse updated = openingHourService.upsert(request);
+        CreateOpeningHourRequest scopedRequest = new CreateOpeningHourRequest(
+                dayOfWeek,
+                request.openTime(),
+                request.closeTime(),
+                request.closed()
+        );
+        OpeningHourResponse updated = openingHourService.upsert(restaurantId, scopedRequest);
         return ResponseEntity.ok(ApiEnvelope.of(updated));
     }
 

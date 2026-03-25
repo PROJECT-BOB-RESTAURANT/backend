@@ -43,28 +43,28 @@ public class MenuFolderService {
     }
 
     @Transactional
-    public MenuFolderResponse create(CreateMenuFolderRequest req) {
-        var restaurant = restaurantService.getOrThrow(req.getRestaurantId());
+    public MenuFolderResponse create(UUID restaurantId, CreateMenuFolderRequest req) {
+        var restaurant = restaurantService.getOrThrow(restaurantId);
         MenuFolderEntity parent = null;
-        if (req.getParentFolderId() != null) {
-            parent = getOrThrow(req.getRestaurantId(), req.getParentFolderId());
+        if (req.parentFolderId() != null) {
+            parent = getOrThrow(restaurantId, req.parentFolderId());
         }
         MenuFolderEntity entity = new MenuFolderEntity();
         entity.setRestaurant(restaurant);
         entity.setParentFolder(parent);
-        entity.setName(req.getName());
-        entity.setSortOrder(req.getSortOrder() != null ? req.getSortOrder() : 0);
+        entity.setName(req.name());
+        entity.setSortOrder(req.sortOrder() != null ? req.sortOrder() : 0);
         return menuFolderMapper.toResponse(menuFolderRepository.save(entity));
     }
 
     @Transactional
     public MenuFolderResponse update(UUID restaurantId, UUID folderId, UpdateMenuFolderRequest req) {
         MenuFolderEntity entity = getOrThrow(restaurantId, folderId);
-        if (req.getParentFolderId() != null) {
-            entity.setParentFolder(getOrThrow(restaurantId, req.getParentFolderId()));
+        if (req.parentFolderId() != null) {
+            entity.setParentFolder(getOrThrow(restaurantId, req.parentFolderId()));
         }
-        if (req.getName() != null) entity.setName(req.getName());
-        if (req.getSortOrder() != null) entity.setSortOrder(req.getSortOrder());
+        if (req.name() != null) entity.setName(req.name());
+        if (req.sortOrder() != null) entity.setSortOrder(req.sortOrder());
         return menuFolderMapper.toResponse(menuFolderRepository.save(entity));
     }
 

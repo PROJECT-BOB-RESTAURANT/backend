@@ -57,9 +57,8 @@ public class TableOrderController {
             @PathVariable UUID tableObjectId,
             @Valid @RequestBody CreateTableOrderRequest request
     ) {
-        request.setTableObjectId(tableObjectId);
-        TableOrderResponse created = orderService.createOrder(request);
-        URI location = URI.create("/api/v1/restaurants/" + restaurantId + "/tables/" + tableObjectId + "/orders/" + created.getId());
+        TableOrderResponse created = orderService.createOrder(tableObjectId, request);
+        URI location = URI.create("/api/v1/restaurants/" + restaurantId + "/tables/" + tableObjectId + "/orders/" + created.id());
         return ResponseEntity.status(HttpStatus.CREATED).location(location).body(ApiEnvelope.of(created));
     }
 
@@ -125,7 +124,7 @@ public class TableOrderController {
     ) {
         TableOrderLineResponse created = orderService.addLine(tableObjectId, orderId, request);
         URI location = URI.create("/api/v1/restaurants/" + restaurantId + "/tables/" + tableObjectId
-                + "/orders/" + orderId + "/lines/" + created.getId());
+                + "/orders/" + orderId + "/lines/" + created.id());
         return ResponseEntity.status(HttpStatus.CREATED).location(location).body(ApiEnvelope.of(created));
     }
 

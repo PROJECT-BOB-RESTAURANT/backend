@@ -43,9 +43,8 @@ public class FloorController {
             @PathVariable UUID restaurantId,
             @Valid @RequestBody CreateFloorRequest request
     ) {
-        request.setRestaurantId(restaurantId);
-        FloorResponse created = floorService.create(request);
-        URI location = URI.create("/api/v1/restaurants/" + restaurantId + "/floors/" + created.getId());
+        FloorResponse created = floorService.create(restaurantId, request);
+        URI location = URI.create("/api/v1/restaurants/" + restaurantId + "/floors/" + created.id());
         return ResponseEntity.created(location).body(ApiEnvelope.of(created));
     }
 

@@ -14,6 +14,7 @@ Spring Boot backend for restaurant, floor, menu, reservation, and table order ma
 - Table order and order-line lifecycle endpoints
 - Flyway-based schema creation and seed data
 - API success/error envelope format for consistent frontend handling
+- Immutable DTOs implemented as Java records
 
 ## Architecture
 
@@ -86,6 +87,113 @@ If migration state gets stuck after a failed run, clean the target DB objects an
 ## API Contract
 
 Base path: `/api/v1`
+
+DTO conventions:
+
+- Request/response DTOs are Java `record` types.
+- Path-scoped IDs are provided by URL path variables, not duplicated in create request bodies.
+
+Create request body examples (current contract):
+
+- `POST /api/v1/restaurants`
+
+```json
+{
+  "name": "Downtown Bistro"
+}
+```
+
+- `POST /api/v1/restaurants/{restaurantId}/workers`
+
+```json
+{
+  "name": "Alice Anderson",
+  "role": "WAITER"
+}
+```
+
+- `POST /api/v1/restaurants/{restaurantId}/floors`
+
+```json
+{
+  "name": "Main Hall",
+  "width": 2200,
+  "height": 1400,
+  "canvasZoom": 1.0,
+  "canvasPosX": 160,
+  "canvasPosY": 90
+}
+```
+
+- `POST /api/v1/restaurants/{restaurantId}/floors/{floorId}/objects`
+
+```json
+{
+  "type": "square_table",
+  "x": 120,
+  "y": 180,
+  "width": 80,
+  "height": 80,
+  "rotation": 0,
+  "scaleX": 1,
+  "scaleY": 1,
+  "metadata": "{\"label\":\"T-01\",\"seats\":4}"
+}
+```
+
+- `POST /api/v1/restaurants/{restaurantId}/menu-folders`
+
+```json
+{
+  "parentFolderId": null,
+  "name": "Drinks",
+  "sortOrder": 0
+}
+```
+
+- `POST /api/v1/restaurants/{restaurantId}/menu-items`
+
+```json
+{
+  "folderId": "00000000-0000-0000-0000-000000000000",
+  "name": "Espresso",
+  "price": 2.5,
+  "sortOrder": 0
+}
+```
+
+- `PUT /api/v1/restaurants/{restaurantId}/opening-hours/{dayOfWeek}`
+
+```json
+{
+  "openTime": "10:00:00",
+  "closeTime": "22:00:00",
+  "closed": false
+}
+```
+
+- `POST /api/v1/restaurants/{restaurantId}/tables/{tableObjectId}/orders`
+
+```json
+{
+  "workerId": "00000000-0000-0000-0000-000000000000",
+  "status": "OPEN"
+}
+```
+
+- `POST /api/v1/restaurants/{restaurantId}/tables/{tableObjectId}/orders/{orderId}/lines`
+
+```json
+{
+  "itemName": "Espresso",
+  "quantity": 2,
+  "unitPrice": 2.5,
+  "note": "No sugar",
+  "placedByWorkerId": "00000000-0000-0000-0000-000000000000",
+  "placedByWorkerNameSnapshot": "Alice",
+  "status": "PENDING"
+}
+```
 
 Success payload:
 
@@ -220,4 +328,14 @@ Frontend source is not included in this workspace. Current backend contract assu
 - IDs are UUID strings
 - Date-time fields use ISO-8601 timestamps
 - API base URL should target `http://localhost:8080/api/v1`
+
+## Migration Notes
+
+If you are integrating an older frontend/client, check these contract changes:
+
+- DTOs are immutable Java records (no mutable request setters).
+- Create endpoints that are path-scoped no longer duplicate parent IDs in request bodies.
+  - Example: `CreateWorkerRequest` only contains `name` and `role`; `restaurantId` comes from `/restaurants/{restaurantId}`.
+  - Example: floor/object/order create endpoints follow the same rule for `restaurantId`, `floorId`, and `tableObjectId`.
+- Service/controller internals now pass path IDs explicitly and treat request DTOs as immutable values.
 

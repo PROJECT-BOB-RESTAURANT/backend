@@ -62,25 +62,25 @@ public class ReservationService {
 
     @Transactional
     public ReservationResponse create(CreateReservationRequest req) {
-        var tableObject = floorObjectRepository.findForUpdate(req.getTableObjectId())
-                .orElseThrow(() -> new NotFoundException("Table object not found: " + req.getTableObjectId()));
+        var tableObject = floorObjectRepository.findForUpdate(req.tableObjectId())
+                .orElseThrow(() -> new NotFoundException("Table object not found: " + req.tableObjectId()));
 
         if (!FloorObjectService.TABLE_TYPES.contains(tableObject.getType())) {
             throw new ConflictException("Object type '" + tableObject.getType() + "' is not reservable");
         }
 
         if (reservationRepository.existsConflict(
-                req.getTableObjectId(), req.getStartAt(), req.getEndAt(), null)) {
+                req.tableObjectId(), req.startAt(), req.endAt(), null)) {
             throw new ConflictException("Reservation overlaps with an existing booking");
         }
 
         ReservationEntity entity = new ReservationEntity();
         entity.setTableObject(tableObject);
-        entity.setGuestName(req.getGuestName());
-        entity.setPartySize(req.getPartySize());
-        entity.setStartAt(req.getStartAt());
-        entity.setEndAt(req.getEndAt());
-        entity.setNote(req.getNote());
+        entity.setGuestName(req.guestName());
+        entity.setPartySize(req.partySize());
+        entity.setStartAt(req.startAt());
+        entity.setEndAt(req.endAt());
+        entity.setNote(req.note());
         return reservationMapper.toResponse(reservationRepository.save(entity));
     }
 
@@ -88,18 +88,18 @@ public class ReservationService {
     public ReservationResponse update(UUID id, UpdateReservationRequest req) {
         ReservationEntity entity = getOrThrow(id);
 
-        Instant from = req.getStartAt() != null ? req.getStartAt() : entity.getStartAt();
-        Instant to   = req.getEndAt()   != null ? req.getEndAt()   : entity.getEndAt();
+        Instant from = req.startAt() != null ? req.startAt() : entity.getStartAt();
+        Instant to   = req.endAt()   != null ? req.endAt()   : entity.getEndAt();
 
         if (reservationRepository.existsConflict(entity.getTableObject().getId(), from, to, id)) {
             throw new ConflictException("Updated time window overlaps with an existing booking");
         }
 
-        if (req.getGuestName() != null) entity.setGuestName(req.getGuestName());
-        if (req.getPartySize() != null) entity.setPartySize(req.getPartySize());
-        if (req.getStartAt() != null) entity.setStartAt(req.getStartAt());
-        if (req.getEndAt() != null) entity.setEndAt(req.getEndAt());
-        if (req.getNote() != null) entity.setNote(req.getNote());
+        if (req.guestName() != null) entity.setGuestName(req.guestName());
+        if (req.partySize() != null) entity.setPartySize(req.partySize());
+        if (req.startAt() != null) entity.setStartAt(req.startAt());
+        if (req.endAt() != null) entity.setEndAt(req.endAt());
+        if (req.note() != null) entity.setNote(req.note());
         return reservationMapper.toResponse(reservationRepository.save(entity));
     }
 

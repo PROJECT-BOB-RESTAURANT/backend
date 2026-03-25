@@ -46,9 +46,9 @@ public class OrderService {
     }
 
     @Transactional
-    public TableOrderResponse createOrder(CreateTableOrderRequest req) {
-        var tableObject = floorObjectRepository.findById(req.getTableObjectId())
-                .orElseThrow(() -> new NotFoundException("Table object not found: " + req.getTableObjectId()));
+    public TableOrderResponse createOrder(UUID tableObjectId, CreateTableOrderRequest req) {
+        var tableObject = floorObjectRepository.findById(tableObjectId)
+                .orElseThrow(() -> new NotFoundException("Table object not found: " + tableObjectId));
 
         if (!FloorObjectService.TABLE_TYPES.contains(tableObject.getType())) {
             throw new ConflictException("Object type '" + tableObject.getType() + "' cannot have orders");
@@ -56,28 +56,28 @@ public class OrderService {
 
         TableOrderEntity entity = new TableOrderEntity();
         entity.setTableObject(tableObject);
-        if (req.getWorkerId() != null) {
-            entity.setWorker(workerRepository.findById(req.getWorkerId())
-                    .orElseThrow(() -> new NotFoundException("Worker not found: " + req.getWorkerId())));
+        if (req.workerId() != null) {
+            entity.setWorker(workerRepository.findById(req.workerId())
+                    .orElseThrow(() -> new NotFoundException("Worker not found: " + req.workerId())));
         }
-        if (req.getStatus() != null) entity.setStatus(req.getStatus());
+        if (req.status() != null) entity.setStatus(req.status());
         return orderMapper.toOrderResponse(tableOrderRepository.save(entity));
     }
 
     @Transactional
     public TableOrderResponse updateOrder(UUID tableObjectId, UUID orderId, UpdateTableOrderRequest req) {
         TableOrderEntity entity = getOrderOrThrow(tableObjectId, orderId);
-        if (req.getWorkerId() != null) {
-            entity.setWorker(workerRepository.findById(req.getWorkerId())
-                    .orElseThrow(() -> new NotFoundException("Worker not found: " + req.getWorkerId())));
+        if (req.workerId() != null) {
+            entity.setWorker(workerRepository.findById(req.workerId())
+                    .orElseThrow(() -> new NotFoundException("Worker not found: " + req.workerId())));
         }
-        if (req.getStatus() != null) {
-            entity.setStatus(req.getStatus());
-            if (req.getStatus() != TableOrderStatus.OPEN && entity.getClosedAt() == null) {
+        if (req.status() != null) {
+            entity.setStatus(req.status());
+            if (req.status() != TableOrderStatus.OPEN && entity.getClosedAt() == null) {
                 entity.setClosedAt(Instant.now());
             }
         }
-        if (req.getClosedAt() != null) entity.setClosedAt(req.getClosedAt());
+        if (req.closedAt() != null) entity.setClosedAt(req.closedAt());
         return orderMapper.toOrderResponse(tableOrderRepository.save(entity));
     }
 
@@ -107,16 +107,16 @@ public class OrderService {
 
         TableOrderLineEntity entity = new TableOrderLineEntity();
         entity.setTableOrder(order);
-        entity.setItemName(req.getItemName());
-        entity.setQuantity(req.getQuantity());
-        entity.setUnitPrice(req.getUnitPrice());
-        entity.setNote(req.getNote());
-        if (req.getPlacedByWorkerId() != null) {
-            entity.setPlacedByWorker(workerRepository.findById(req.getPlacedByWorkerId())
-                    .orElseThrow(() -> new NotFoundException("Worker not found: " + req.getPlacedByWorkerId())));
+        entity.setItemName(req.itemName());
+        entity.setQuantity(req.quantity());
+        entity.setUnitPrice(req.unitPrice());
+        entity.setNote(req.note());
+        if (req.placedByWorkerId() != null) {
+            entity.setPlacedByWorker(workerRepository.findById(req.placedByWorkerId())
+                    .orElseThrow(() -> new NotFoundException("Worker not found: " + req.placedByWorkerId())));
         }
-        entity.setPlacedByWorkerNameSnapshot(req.getPlacedByWorkerNameSnapshot());
-        if (req.getStatus() != null) entity.setStatus(req.getStatus());
+        entity.setPlacedByWorkerNameSnapshot(req.placedByWorkerNameSnapshot());
+        if (req.status() != null) entity.setStatus(req.status());
         return orderMapper.toLineResponse(tableOrderLineRepository.save(entity));
     }
 
@@ -125,17 +125,17 @@ public class OrderService {
                                              UpdateTableOrderLineRequest req) {
         getOrderOrThrow(tableObjectId, orderId);
         TableOrderLineEntity entity = getLineOrThrow(orderId, lineId);
-        if (req.getItemName() != null) entity.setItemName(req.getItemName());
-        if (req.getQuantity() != null) entity.setQuantity(req.getQuantity());
-        if (req.getUnitPrice() != null) entity.setUnitPrice(req.getUnitPrice());
-        if (req.getNote() != null) entity.setNote(req.getNote());
-        if (req.getPlacedByWorkerId() != null) {
-            entity.setPlacedByWorker(workerRepository.findById(req.getPlacedByWorkerId())
-                    .orElseThrow(() -> new NotFoundException("Worker not found: " + req.getPlacedByWorkerId())));
+        if (req.itemName() != null) entity.setItemName(req.itemName());
+        if (req.quantity() != null) entity.setQuantity(req.quantity());
+        if (req.unitPrice() != null) entity.setUnitPrice(req.unitPrice());
+        if (req.note() != null) entity.setNote(req.note());
+        if (req.placedByWorkerId() != null) {
+            entity.setPlacedByWorker(workerRepository.findById(req.placedByWorkerId())
+                    .orElseThrow(() -> new NotFoundException("Worker not found: " + req.placedByWorkerId())));
         }
-        if (req.getPlacedByWorkerNameSnapshot() != null)
-            entity.setPlacedByWorkerNameSnapshot(req.getPlacedByWorkerNameSnapshot());
-        if (req.getStatus() != null) entity.setStatus(req.getStatus());
+        if (req.placedByWorkerNameSnapshot() != null)
+            entity.setPlacedByWorkerNameSnapshot(req.placedByWorkerNameSnapshot());
+        if (req.status() != null) entity.setStatus(req.status());
         return orderMapper.toLineResponse(tableOrderLineRepository.save(entity));
     }
 

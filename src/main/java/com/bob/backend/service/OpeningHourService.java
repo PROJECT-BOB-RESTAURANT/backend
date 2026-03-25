@@ -36,24 +36,23 @@ public class OpeningHourService {
     }
 
     @Transactional
-    public OpeningHourResponse upsert(CreateOpeningHourRequest req) {
-        var restaurant = restaurantService.getOrThrow(req.getRestaurantId());
+    public OpeningHourResponse upsert(UUID restaurantId, CreateOpeningHourRequest req) {
+        var restaurant = restaurantService.getOrThrow(restaurantId);
         OpeningHourEntity entity = openingHourRepository
-                .findByRestaurantIdAndDayOfWeek(req.getRestaurantId(), req.getDayOfWeek())
+                .findByRestaurantIdAndDayOfWeek(restaurantId, req.dayOfWeek())
                 .orElseGet(OpeningHourEntity::new);
         entity.setRestaurant(restaurant);
-        entity.setDayOfWeek(req.getDayOfWeek());
-        entity.setOpenTime(req.getOpenTime());
-        entity.setCloseTime(req.getCloseTime());
-        if (req.getClosed() != null) entity.setClosed(req.getClosed());
+        entity.setDayOfWeek(req.dayOfWeek());
+        entity.setOpenTime(req.openTime());
+        entity.setCloseTime(req.closeTime());
+        if (req.closed() != null) entity.setClosed(req.closed());
         return openingHourMapper.toResponse(openingHourRepository.save(entity));
     }
 
     @Transactional
     public List<OpeningHourResponse> bulkUpsertWeekly(UUID restaurantId, List<CreateOpeningHourRequest> requests) {
-        requests.forEach(r -> r.setRestaurantId(restaurantId));
         return requests.stream()
-                .map(this::upsert)
+                .map(r -> upsert(restaurantId, r))
                 .toList();
     }
 
@@ -61,10 +60,10 @@ public class OpeningHourService {
     public OpeningHourResponse update(UUID id, UpdateOpeningHourRequest req) {
         OpeningHourEntity entity = openingHourRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Opening hour not found: " + id));
-        if (req.getDayOfWeek() != null) entity.setDayOfWeek(req.getDayOfWeek());
-        if (req.getOpenTime() != null) entity.setOpenTime(req.getOpenTime());
-        if (req.getCloseTime() != null) entity.setCloseTime(req.getCloseTime());
-        if (req.getClosed() != null) entity.setClosed(req.getClosed());
+        if (req.dayOfWeek() != null) entity.setDayOfWeek(req.dayOfWeek());
+        if (req.openTime() != null) entity.setOpenTime(req.openTime());
+        if (req.closeTime() != null) entity.setCloseTime(req.closeTime());
+        if (req.closed() != null) entity.setClosed(req.closed());
         return openingHourMapper.toResponse(openingHourRepository.save(entity));
     }
 
