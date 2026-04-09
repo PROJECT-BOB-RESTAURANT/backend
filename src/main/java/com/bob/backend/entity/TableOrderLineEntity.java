@@ -18,7 +18,8 @@ import java.util.UUID;
 @AllArgsConstructor
 @Entity
 @Table(name = "table_order_line", indexes = {
-        @Index(name = "idx_table_order_line_order", columnList = "table_order_id")
+        @Index(name = "idx_table_order_line_order", columnList = "table_order_id"),
+        @Index(name = "idx_table_order_line_status_created", columnList = "status, created_at")
 
 })
 public class TableOrderLineEntity {
@@ -54,6 +55,21 @@ public class TableOrderLineEntity {
     @Enumerated(EnumType.STRING)
     @Column(length = 30, nullable = false)
     private TableOrderLineStatus status = TableOrderLineStatus.PENDING;
+
+    @Column(name = "status_updated_at", nullable = false)
+    private Instant statusUpdatedAt;
+
+    @Column(name = "in_progress_at")
+    private Instant inProgressAt;
+
+    @Column(name = "in_prep_at")
+    private Instant inPrepAt;
+
+    @Column(name = "ready_for_server_at")
+    private Instant readyForServerAt;
+
+    @Column(name = "served_at")
+    private Instant servedAt;
 
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false,
