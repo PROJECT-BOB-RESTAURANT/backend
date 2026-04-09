@@ -105,6 +105,15 @@ public class TableOrderController {
         return ResponseEntity.ok(ApiEnvelope.of(line));
     }
 
+    @GetMapping("/kitchen/order-lines")
+    public ResponseEntity<ApiEnvelope<List<KitchenOrderLineResponse>>> listKitchenOrderLines(
+            @PathVariable UUID restaurantId,
+            @RequestParam(defaultValue = "false") boolean includeServed
+    ) {
+        List<KitchenOrderLineResponse> lines = orderService.findKitchenQueue(restaurantId, includeServed);
+        return ResponseEntity.ok(ApiEnvelope.of(lines));
+    }
+
     @GetMapping("/tables/{tableObjectId}/orders/{orderId}/total")
     public ResponseEntity<ApiEnvelope<BigDecimal>> getOrderTotal(
             @PathVariable UUID restaurantId,

@@ -6,6 +6,7 @@ import com.bob.backend.entity.TableOrderLineEntity;
 import com.bob.backend.exception.custom.ConflictException;
 import com.bob.backend.exception.custom.NotFoundException;
 import com.bob.backend.mapper.OrderMapper;
+import com.bob.backend.model.TableOrderLineStatus;
 import com.bob.backend.model.TableOrderStatus;
 import com.bob.backend.repository.FloorObjectRepository;
 import com.bob.backend.repository.TableOrderLineRepository;
@@ -97,6 +98,13 @@ public class OrderService {
         return orderMapper.toLineResponse(getLineOrThrow(orderId, lineId));
     }
 
+    public List<KitchenOrderLineResponse> findKitchenQueue(UUID restaurantId, boolean includeServed) {
+        return tableOrderLineRepository.findKitchenQueueByRestaurantId(restaurantId, includeServed)
+                .stream()
+                .map(orderMapper::toKitchenLineResponse)
+                .toList();
+    }
+
     public BigDecimal computeTotal(UUID orderId) {
         return tableOrderLineRepository.computeOrderTotal(orderId);
     }
@@ -104,6 +112,7 @@ public class OrderService {
     @Transactional
     public TableOrderLineResponse addLine(UUID tableObjectId, UUID orderId, CreateTableOrderLineRequest req) {
         TableOrderEntity order = getOrderOrThrow(tableObjectId, orderId);
+        Instant now = Instant.now();
 
         TableOrderLineEntity entity = new TableOrderLineEntity();
         entity.setTableOrder(order);
@@ -116,7 +125,8 @@ public class OrderService {
                     .orElseThrow(() -> new NotFoundException("Worker not found: " + req.placedByWorkerId())));
         }
         entity.setPlacedByWorkerNameSnapshot(req.placedByWorkerNameSnapshot());
-        if (req.status() != null) entity.setStatus(req.status());
+        entity.setStatusUpdatedAt(now);
+        applyLineStatus(entity, req.status() != null ? req.status() : TableOrderLineStatus.PENDING, now);
         return orderMapper.toLineResponse(tableOrderLineRepository.save(entity));
     }
 
@@ -125,6 +135,7 @@ public class OrderService {
                                              UpdateTableOrderLineRequest req) {
         getOrderOrThrow(tableObjectId, orderId);
         TableOrderLineEntity entity = getLineOrThrow(orderId, lineId);
+        Instant now = Instant.now();
         if (req.itemName() != null) entity.setItemName(req.itemName());
         if (req.quantity() != null) entity.setQuantity(req.quantity());
         if (req.unitPrice() != null) entity.setUnitPrice(req.unitPrice());
@@ -135,7 +146,9 @@ public class OrderService {
         }
         if (req.placedByWorkerNameSnapshot() != null)
             entity.setPlacedByWorkerNameSnapshot(req.placedByWorkerNameSnapshot());
-        if (req.status() != null) entity.setStatus(req.status());
+        if (req.status() != null) {
+            applyLineStatus(entity, req.status(), now);
+        }
         return orderMapper.toLineResponse(tableOrderLineRepository.save(entity));
     }
 
@@ -155,6 +168,24 @@ public class OrderService {
     private TableOrderLineEntity getLineOrThrow(UUID orderId, UUID lineId) {
         return tableOrderLineRepository.findByIdAndTableOrderId(lineId, orderId)
                 .orElseThrow(() -> new NotFoundException("Order line not found: " + lineId));
+    }
+
+    private void applyLineStatus(TableOrderLineEntity entity, TableOrderLineStatus status, Instant changedAt) {
+        entity.setStatus(status);
+        entity.setStatusUpdatedAt(changedAt);
+
+        if (status == TableOrderLineStatus.IN_PROGRESS && entity.getInProgressAt() == null) {
+            entity.setInProgressAt(changedAt);
+        }
+        if (status == TableOrderLineStatus.IN_PREP && entity.getInPrepAt() == null) {
+            entity.setInPrepAt(changedAt);
+        }
+        if (status == TableOrderLineStatus.READY_FOR_SERVER && entity.getReadyForServerAt() == null) {
+            entity.setReadyForServerAt(changedAt);
+        }
+        if (status == TableOrderLineStatus.SERVED && entity.getServedAt() == null) {
+            entity.setServedAt(changedAt);
+        }
     }
 
 }

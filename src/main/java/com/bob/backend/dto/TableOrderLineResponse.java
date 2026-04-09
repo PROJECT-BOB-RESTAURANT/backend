@@ -9,6 +9,7 @@ import java.util.UUID;
 public record TableOrderLineResponse(
         UUID id,
         UUID tableOrderId,
+        UUID tableObjectId,
         String itemName,
         int quantity,
         BigDecimal unitPrice,
@@ -16,6 +17,11 @@ public record TableOrderLineResponse(
         UUID placedByWorkerId,
         String placedByWorkerNameSnapshot,
         TableOrderLineStatus status,
+        Instant statusUpdatedAt,
+        Instant inProgressAt,
+        Instant inPrepAt,
+        Instant readyForServerAt,
+        Instant servedAt,
         Instant createdAt
 ) {
 }

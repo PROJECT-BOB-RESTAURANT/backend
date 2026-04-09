@@ -22,5 +22,20 @@ public interface TableOrderLineRepository extends JpaRepository<TableOrderLineEn
           and l.status <> com.bob.backend.model.TableOrderLineStatus.VOID
         """)
     BigDecimal computeOrderTotal(@Param("tableOrderId") UUID tableOrderId);
+
+    @Query("""
+        select l
+        from TableOrderLineEntity l
+        join fetch l.tableOrder o
+        join fetch o.tableObject t
+        join fetch t.floor f
+        where f.restaurant.id = :restaurantId
+          and (:includeServed = true or (l.status <> com.bob.backend.model.TableOrderLineStatus.SERVED and l.status <> com.bob.backend.model.TableOrderLineStatus.VOID))
+        order by l.createdAt asc, l.id asc
+        """)
+    List<TableOrderLineEntity> findKitchenQueueByRestaurantId(
+            @Param("restaurantId") UUID restaurantId,
+            @Param("includeServed") boolean includeServed
+    );
 }
 

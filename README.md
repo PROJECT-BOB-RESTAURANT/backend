@@ -84,6 +84,9 @@ Flyway migrations:
 - `V5__add_user_table_and_worker_foreign_key.sql` - user table and worker-user relation
 - `V6__seed_users_and_link_to_workers.sql` - seeded users, roles, and worker links
 - `V7__reset_seed_user_passwords.sql` - reset seeded user passwords to a known BCrypt value
+- `V8__normalize_worker_roles_to_admin_manager_staff.sql` - normalize worker roles to `ADMIN`/`MANAGER`/`STAFF`
+- `V9__normalize_users_and_backfill_restaurant_basics.sql` - normalize users and backfill baseline data
+- `V10__add_kitchen_order_line_lifecycle.sql` - kitchen workflow status lifecycle and timing columns
 
 If migration state gets stuck after a failed run, clean the target DB objects and rerun, or repair schema history with valid DB credentials.
 
@@ -98,17 +101,21 @@ Authentication:
 - Authentication users are loaded from the database `user` table.
 - User role values used for auth: `ADMIN`, `MANAGER`, `STAFF`.
 - Worker assignment role values: `ADMIN`, `MANAGER`, `STAFF`.
-<<<<<<< HEAD
-- Optional credential-check endpoint is available at `POST /api/v1/auth/login`.
+- Login endpoint is available at `POST /api/v1/auth/login` and returns a JWT token.
 - Admin/Manager user search/list endpoint is available at `GET /api/v1/auth/users?query=`.
 - Seeded demo users (all password: `Secret123`):
-=======
-- Login endpoint is available at `POST /api/v1/auth/login` and returns a JWT token.
-- Seeded demo users (all password: `password`):
->>>>>>> 5d08642269fb0919938c1b5270a50b19fbc205c0
   - `jack` -> role `ADMIN`
   - `alice`, `eve` -> role `MANAGER`
   - `bob`, `charlie`, `david`, `frank`, `grace`, `henry`, `ivy` -> role `STAFF`
+
+Kitchen order-line status lifecycle:
+
+- `PENDING` - newly incoming ticket
+- `IN_PROGRESS` - accepted and being worked
+- `IN_PREP` - actively cooking/prepping
+- `READY_FOR_SERVER` - ready for waiter pickup
+- `SERVED` - served, hidden from active kitchen queue
+- `VOID` - canceled/voided line
 
 Role behavior:
 
@@ -146,7 +153,7 @@ Create request body examples (current contract):
 ```json
 {
   "username": "jack",
-  "password": "password"
+  "password": "Secret123"
 }
 ```
 
@@ -372,6 +379,11 @@ Error payload:
 - `PATCH /api/v1/restaurants/{restaurantId}/tables/{tableObjectId}/orders/{orderId}/lines/{lineId}`
 - `DELETE /api/v1/restaurants/{restaurantId}/tables/{tableObjectId}/orders/{orderId}/lines/{lineId}`
 - `GET /api/v1/restaurants/{restaurantId}/tables/{tableObjectId}/orders/{orderId}/total`
+
+### Kitchen
+
+- `GET /api/v1/restaurants/{restaurantId}/kitchen/order-lines`
+- `GET /api/v1/restaurants/{restaurantId}/kitchen/order-lines?includeServed=true`
 
 ## Quick Postman Check
 
