@@ -1,0 +1,29 @@
+package com.bob.backend.dto;
+
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.NotNull;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+public record CreateOpeningHourOverrideRequest(
+        @NotNull
+        LocalDate serviceDate,
+        @NotNull
+        LocalTime openTime,
+        @NotNull
+        LocalTime closeTime,
+        Boolean closed
+) {
+
+    @AssertTrue(message = "closeTime must be after openTime when day is open")
+    public boolean isOpenCloseWhenOpenValid() {
+        if (Boolean.TRUE.equals(closed)) {
+            return true;
+        }
+        if (openTime == null || closeTime == null) {
+            return true;
+        }
+        return closeTime.isAfter(openTime);
+    }
+}

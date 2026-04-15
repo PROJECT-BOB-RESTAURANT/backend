@@ -327,6 +327,9 @@ Error payload:
 - `PUT /api/v1/restaurants/{restaurantId}/opening-hours/{dayOfWeek}`
 - `PUT /api/v1/restaurants/{restaurantId}/opening-hours`
 - `PATCH /api/v1/restaurants/{restaurantId}/opening-hours/{id}`
+- `GET /api/v1/restaurants/{restaurantId}/opening-hours/overrides`
+- `PUT /api/v1/restaurants/{restaurantId}/opening-hours/overrides/{serviceDate}`
+- `DELETE /api/v1/restaurants/{restaurantId}/opening-hours/overrides/{serviceDate}`
 
 ### Worker
 
