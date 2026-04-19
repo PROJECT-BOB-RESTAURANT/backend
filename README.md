@@ -87,8 +87,6 @@ Flyway migrations:
 - `V8__normalize_worker_roles_to_admin_manager_staff.sql` - normalize worker roles to `ADMIN`/`MANAGER`/`STAFF`
 - `V9__normalize_users_and_backfill_restaurant_basics.sql` - normalize users and backfill baseline data
 - `V10__add_kitchen_order_line_lifecycle.sql` - kitchen workflow status lifecycle and timing columns
-- `V11__add_opening_hour_overrides.sql` - date-based opening-hour overrides
-- `V12__add_name_to_user.sql` - add persisted user display name and backfill it
 
 If migration state gets stuck after a failed run, clean the target DB objects and rerun, or repair schema history with valid DB credentials.
 
@@ -105,9 +103,6 @@ Authentication:
 - Worker assignment role values: `ADMIN`, `MANAGER`, `STAFF`.
 - Login endpoint is available at `POST /api/v1/auth/login` and returns a JWT token.
 - Admin/Manager user search/list endpoint is available at `GET /api/v1/auth/users?query=`.
-- Admin-only user mutation endpoints are available at `PATCH /api/v1/auth/users/{userId}` and `DELETE /api/v1/auth/users/{userId}`.
-- User payloads now include `name` (actual name) in addition to `username` and `role`.
-- Last-admin safeguards are enforced: the final `ADMIN` cannot be demoted or deleted.
 - Seeded demo users (all password: `Secret123`):
   - `jack` -> role `ADMIN`
   - `alice`, `eve` -> role `MANAGER`
@@ -126,7 +121,6 @@ Role behavior:
 
 - `GET /api/v1/**` -> `ADMIN`, `MANAGER`, `STAFF`
 - Reservation and table order writes (`POST`, `PATCH`, `DELETE` under `/api/v1/restaurants/*/reservations/**` and `/api/v1/restaurants/*/tables/**`) -> `ADMIN`, `MANAGER`, `STAFF`
-- Auth user writes (`PATCH`, `DELETE` under `/api/v1/auth/users/**`) -> `ADMIN`
 - Other writes (`POST`, `PUT`, `PATCH`, `DELETE` under `/api/v1/**`) -> `ADMIN`, `MANAGER`
 
 DTO conventions:
@@ -150,7 +144,7 @@ Create request body examples (current contract):
 {
   "userId": "00000000-0000-0000-0000-000000000000",
   "name": "Alice Anderson",
-  "role": "STAFF"
+  "role": "WAITER"
 }
 ```
 
@@ -301,14 +295,6 @@ Error payload:
 
 ## Endpoint Overview
 
-### Auth
-
-- `POST /api/v1/auth/login`
-- `POST /api/v1/auth/register`
-- `GET /api/v1/auth/users?query=`
-- `PATCH /api/v1/auth/users/{userId}`
-- `DELETE /api/v1/auth/users/{userId}`
-
 ### Restaurant
 
 - `GET /api/v1/restaurants`
@@ -427,7 +413,7 @@ If you are integrating an older frontend/client, check these contract changes:
 
 - DTOs are immutable Java records (no mutable request setters).
 - Create endpoints that are path-scoped no longer duplicate parent IDs in request bodies.
-  - Example: `CreateWorkerRequest` contains `userId`, `name`, and `role`; `restaurantId` comes from `/restaurants/{restaurantId}`.
+  - Example: `CreateWorkerRequest` only contains `name` and `role`; `restaurantId` comes from `/restaurants/{restaurantId}`.
   - Example: floor/object/order create endpoints follow the same rule for `restaurantId`, `floorId`, and `tableObjectId`.
 - Service/controller internals now pass path IDs explicitly and treat request DTOs as immutable values.
 

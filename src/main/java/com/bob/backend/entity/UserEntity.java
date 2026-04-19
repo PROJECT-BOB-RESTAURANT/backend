@@ -26,9 +26,6 @@ public class UserEntity {
     @Column(length = 120, nullable = false, unique = true)
     private String username;
 
-    @Column(length = 120, nullable = false)
-    private String name;
-
     @Column(length = 255, nullable = false)
     private String password;
 
