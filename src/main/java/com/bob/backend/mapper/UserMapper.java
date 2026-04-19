@@ -13,6 +13,7 @@ public class UserMapper {
         }
         return new UserResponse(
                 entity.getId(),
+                entity.getName(),
                 entity.getUsername(),
                 entity.getRole(),
                 entity.getCreatedAt()

@@ -1,6 +1,7 @@
 package com.bob.backend.repository;
 
 import com.bob.backend.entity.UserEntity;
+import com.bob.backend.model.UserRole;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -15,5 +16,7 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
     boolean existsByUsername(String username);
 
     List<UserEntity> findByUsernameContainingIgnoreCaseOrderByUsernameAsc(String username);
+
+    boolean existsByRoleAndIdNot(UserRole role, UUID id);
 }
 
