@@ -104,7 +104,7 @@ VALUES
 (UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('ce280042-4967-4817-a173-3c86a3d5bbc3','-','')), UNHEX(REPLACE('344fe86f-0d8e-4b9d-89f4-78fca5f59c09','-','')), 'Luca Level Up', 'STAFF'),
 (UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('ce280042-4967-4817-a173-3c86a3d5bbc3','-','')), UNHEX(REPLACE('444fe86f-0d8e-4b9d-89f4-78fca5f59c10','-','')), 'Mark The Meeple', 'STAFF'),
 (UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('ce280042-4967-4817-a173-3c86a3d5bbc3','-','')), UNHEX(REPLACE('544fe86f-0d8e-4b9d-89f4-78fca5f59c11','-','')), 'Mia S Meeples', 'STAFF'),
-(UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('ce280042-4967-4817-a173-3c86a3d5bbc3','-','')), UNHEX(REPLACE('c44fe86f-0d8e-4b9d-89f4-78fca5f59c02','-','')), 'Nat20 Chris', 'MANAGER'),
+(UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('ce280042-4967-4817-a173-3c86a3d5bbc3','-','')), UNHEX(REPLACE('c44fe86f-0d8e-4b9d-89f4-78fca5f59c02','-','')), 'Lakatos Chris', 'MANAGER'),
 (UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('ce280042-4967-4817-a173-3c86a3d5bbc3','-','')), UNHEX(REPLACE('644fe86f-0d8e-4b9d-89f4-78fca5f59c12','-','')), 'Noah Plays', 'STAFF'),
 (UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('ce280042-4967-4817-a173-3c86a3d5bbc3','-','')), UNHEX(REPLACE('744fe86f-0d8e-4b9d-89f4-78fca5f59c13','-','')), 'Sophie Strategy', 'STAFF'),
 (UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('ce280042-4967-4817-a173-3c86a3d5bbc3','-','')), UNHEX(REPLACE('d44fe86f-0d8e-4b9d-89f4-78fca5f59c03','-','')), 'Zoe Crit', 'MANAGER'),
@@ -119,7 +119,7 @@ VALUES
 (UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('29a8c8ae-5bdf-4e5b-a2c9-fc90d2cc78a4','-','')), UNHEX(REPLACE('f54fe86f-0d8e-4b9d-89f4-78fca5f59c21','-','')), 'Aria Patel', 'STAFF'),
 (UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('29a8c8ae-5bdf-4e5b-a2c9-fc90d2cc78a4','-','')), UNHEX(REPLACE('064fe86f-0d8e-4b9d-89f4-78fca5f59c22','-','')), 'Nico Rossi', 'STAFF'),
 (UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('29a8c8ae-5bdf-4e5b-a2c9-fc90d2cc78a4','-','')), UNHEX(REPLACE('164fe86f-0d8e-4b9d-89f4-78fca5f59c23','-','')), 'Luna Garcia', 'STAFF'),
-(UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('29a8c8ae-5bdf-4e5b-a2c9-fc90d2cc78a4','-','')), UNHEX(REPLACE('c44fe86f-0d8e-4b9d-89f4-78fca5f59c02','-','')), 'Nat20 Chris', 'MANAGER'),
+(UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('29a8c8ae-5bdf-4e5b-a2c9-fc90d2cc78a4','-','')), UNHEX(REPLACE('c44fe86f-0d8e-4b9d-89f4-78fca5f59c02','-','')), 'Lakatos Chris', 'MANAGER'),
 
 (UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('e0f1fe9a-63a9-4ef5-8c1d-342c8ab92235','-','')), UNHEX(REPLACE('264fe86f-0d8e-4b9d-89f4-78fca5f59c24','-','')), 'Alessandro Moretti', 'STAFF'),
 (UNHEX(REPLACE(UUID(),'-','')), UNHEX(REPLACE('e0f1fe9a-63a9-4ef5-8c1d-342c8ab92235','-','')), UNHEX(REPLACE('364fe86f-0d8e-4b9d-89f4-78fca5f59c25','-','')), 'Claire Dubois', 'STAFF'),
