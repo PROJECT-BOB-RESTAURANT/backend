@@ -11,6 +11,7 @@ Spring Boot backend for restaurant, floor, menu, reservation, and table order ma
 - Menu folder CRUD, child listing, and tree endpoint
 - Menu item CRUD and restaurant-wide listing
 - Reservation CRUD, day/floor/table filtering, table status endpoint
+- Reservation create/update validation for overlap, closed dates, and effective opening windows (weekly + date override)
 - Table order and order-line lifecycle endpoints
 - Flyway-based schema creation and seed data
 - API success/error envelope format for consistent frontend handling
@@ -381,6 +382,14 @@ Error payload:
 - `GET /api/v1/restaurants/{restaurantId}/tables/{tableObjectId}/reservations`
 - `GET /api/v1/restaurants/{restaurantId}/tables/{tableObjectId}/reservations/window?from=&to=`
 - `GET /api/v1/restaurants/{restaurantId}/tables/{tableObjectId}/reservation-status`
+
+Reservation write rules:
+
+- `POST` and `PATCH` reject overlapping windows for the same table.
+- `POST` and `PATCH` reject reservations outside effective opening hours.
+- Effective opening hours are resolved by date override first, then weekly day settings.
+- Closed override dates and closed weekly days reject reservation writes.
+- Overnight opening windows are supported (example: `22:00` to `04:00`), and cross-midnight reservations are allowed only when fully inside a valid opening window.
 
 ### Table Order
 

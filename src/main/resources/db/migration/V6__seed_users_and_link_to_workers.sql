@@ -8,7 +8,10 @@ INSERT INTO `user` (`id`, `username`, `password`, `role`) VALUES
 (UNHEX('2A3E4B1A9A8B7B1E9B1E9B1E9B1EAAA7'), 'grace', '$2a$10$7EqJtq98hPqEX7fNZaFWoOHi5M1B7l9f9nS3FoZT3zh0ElBTtPlkK', 'STAFF'),
 (UNHEX('2A3E4B1A9A8B7B1E9B1E9B1E9B1EAAA8'), 'henry', '$2a$10$7EqJtq98hPqEX7fNZaFWoOHi5M1B7l9f9nS3FoZT3zh0ElBTtPlkK', 'STAFF'),
 (UNHEX('2A3E4B1A9A8B7B1E9B1E9B1E9B1EAAA9'), 'ivy', '$2a$10$7EqJtq98hPqEX7fNZaFWoOHi5M1B7l9f9nS3FoZT3zh0ElBTtPlkK', 'STAFF'),
-(UNHEX('2A3E4B1A9A8B7B1E9B1E9B1E9B1EAA10'), 'jack', '$2a$10$7EqJtq98hPqEX7fNZaFWoOHi5M1B7l9f9nS3FoZT3zh0ElBTtPlkK', 'ADMIN');
+(UNHEX('2A3E4B1A9A8B7B1E9B1E9B1E9B1EAA10'), 'jack', '$2a$10$7EqJtq98hPqEX7fNZaFWoOHi5M1B7l9f9nS3FoZT3zh0ElBTtPlkK', 'ADMIN')
+ON DUPLICATE KEY UPDATE
+`password` = VALUES(`password`),
+`role` = VALUES(`role`);
 
 UPDATE `worker` w SET `user_id` = (SELECT u.id FROM `user` u WHERE u.username = 'alice') WHERE w.id = UNHEX('018E4B1A9A8B7B1E9B1E9B1E9B1EBBB1');
 UPDATE `worker` w SET `user_id` = (SELECT u.id FROM `user` u WHERE u.username = 'bob') WHERE w.id = UNHEX('018E4B1A9A8B7B1E9B1E9B1E9B1EBBB2');
@@ -20,6 +23,21 @@ UPDATE `worker` w SET `user_id` = (SELECT u.id FROM `user` u WHERE u.username = 
 UPDATE `worker` w SET `user_id` = (SELECT u.id FROM `user` u WHERE u.username = 'henry') WHERE w.id = UNHEX('018E4B1A9A8B7B1E9B1E9B1E9B1EBBB8');
 UPDATE `worker` w SET `user_id` = (SELECT u.id FROM `user` u WHERE u.username = 'ivy') WHERE w.id = UNHEX('018E4B1A9A8B7B1E9B1E9B1E9B1EBBB9');
 UPDATE `worker` w SET `user_id` = (SELECT u.id FROM `user` u WHERE u.username = 'jack') WHERE w.id = UNHEX('018E4B1A9A8B7B1E9B1E9B1E9B1EBB10');
+
+INSERT INTO `user` (`id`, `username`, `password`, `role`)
+SELECT
+	w.id,
+	CONCAT('worker_', LOWER(HEX(w.id))),
+	'$2a$10$7EqJtq98hPqEX7fNZaFWoOHi5M1B7l9f9nS3FoZT3zh0ElBTtPlkK',
+	CASE WHEN UPPER(w.role) = 'MANAGER' THEN 'MANAGER' ELSE 'STAFF' END
+FROM `worker` w
+WHERE w.user_id IS NULL
+AND NOT EXISTS (SELECT 1 FROM `user` u WHERE u.id = w.id);
+
+UPDATE `worker` w
+SET w.user_id = w.id
+WHERE w.user_id IS NULL
+AND EXISTS (SELECT 1 FROM `user` u WHERE u.id = w.id);
 
 ALTER TABLE `worker` MODIFY `user_id` BINARY(16) NOT NULL;
 
