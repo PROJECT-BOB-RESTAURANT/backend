@@ -3,6 +3,7 @@ package com.bob.backend.controller;
 import com.bob.backend.dto.CreateUserRequest;
 import com.bob.backend.dto.LoginRequest;
 import com.bob.backend.dto.TokenResponse;
+import com.bob.backend.dto.UpdateUserRequest;
 import com.bob.backend.dto.UserResponse;
 import com.bob.backend.exception.api.ApiEnvelope;
 import com.bob.backend.service.UserService;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/auth")
@@ -41,6 +43,20 @@ public class AuthController {
         UserResponse created = userService.create(request);
         URI location = URI.create("/api/v1/auth/users/" + created.id());
         return ResponseEntity.created(location).body(ApiEnvelope.of(created));
+    }
+
+    @PatchMapping("/users/{userId}")
+    public ResponseEntity<ApiEnvelope<UserResponse>> updateUser(
+            @PathVariable UUID userId,
+            @Valid @RequestBody UpdateUserRequest request
+    ) {
+        return ResponseEntity.ok(ApiEnvelope.of(userService.update(userId, request)));
+    }
+
+    @DeleteMapping("/users/{userId}")
+    public ResponseEntity<Void> deleteUser(@PathVariable UUID userId) {
+        userService.delete(userId);
+        return ResponseEntity.noContent().build();
     }
 }
 
