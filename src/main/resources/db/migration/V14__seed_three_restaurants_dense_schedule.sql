@@ -11,7 +11,7 @@ DELETE FROM `worker`;
 DELETE FROM `restaurant`;
 DELETE FROM `user`;
 
-INSERT INTO `user` (`id`, `actual_name`, `username`, `password`, `role`)
+INSERT INTO `user` (`id`, `name`, `username`, `password`, `role`)
 VALUES
 (UNHEX(REPLACE('a44fe86f-0d8e-4b9d-89f4-78fca5f59c01','-','')), 'Platform Admin', 'platform.admin', '$2a$10$FV.6zSsl55.lfvxYlcLEC.vS4GD0eTSiIrfOTWfGfYy4iQD1eRAc2', 'ADMIN'),
 (UNHEX(REPLACE('c44fe86f-0d8e-4b9d-89f4-78fca5f59c02','-','')), 'Lakatos Chris', 'nat20chris', '$2a$10$FV.6zSsl55.lfvxYlcLEC.vS4GD0eTSiIrfOTWfGfYy4iQD1eRAc2', 'MANAGER'),
