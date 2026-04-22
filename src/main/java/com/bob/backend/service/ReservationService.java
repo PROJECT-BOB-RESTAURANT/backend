@@ -26,6 +26,7 @@ public class ReservationService {
 
     private final ReservationRepository reservationRepository;
     private final FloorObjectRepository floorObjectRepository;
+    private final OpeningHourService openingHourService;
     private final ReservationMapper reservationMapper;
 
     public List<ReservationResponse> findByRestaurantAndFilters(UUID restaurantId, LocalDate day, UUID floorId, UUID tableObjectId) {
@@ -69,6 +70,9 @@ public class ReservationService {
             throw new ConflictException("Object type '" + tableObject.getType() + "' is not reservable");
         }
 
+        UUID restaurantId = tableObject.getFloor().getRestaurant().getId();
+        openingHourService.validateReservationWindow(restaurantId, req.startAt(), req.endAt());
+
         if (reservationRepository.existsConflict(
                 req.tableObjectId(), req.startAt(), req.endAt(), null)) {
             throw new ConflictException("Reservation overlaps with an existing booking");
@@ -90,6 +94,11 @@ public class ReservationService {
 
         Instant from = req.startAt() != null ? req.startAt() : entity.getStartAt();
         Instant to   = req.endAt()   != null ? req.endAt()   : entity.getEndAt();
+
+        if (req.startAt() != null || req.endAt() != null) {
+            UUID restaurantId = entity.getTableObject().getFloor().getRestaurant().getId();
+            openingHourService.validateReservationWindow(restaurantId, from, to);
+        }
 
         if (reservationRepository.existsConflict(entity.getTableObject().getId(), from, to, id)) {
             throw new ConflictException("Updated time window overlaps with an existing booking");

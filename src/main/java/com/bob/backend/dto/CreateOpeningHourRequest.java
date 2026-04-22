@@ -18,7 +18,7 @@ public record CreateOpeningHourRequest(
         Boolean closed
 ) {
 
-    @AssertTrue(message = "closeTime must be after openTime when day is open")
+    @AssertTrue(message = "closeTime must differ from openTime when day is open")
     public boolean isOpenCloseWhenOpenValid() {
         if (Boolean.TRUE.equals(closed)) {
             return true;
@@ -26,6 +26,6 @@ public record CreateOpeningHourRequest(
         if (openTime == null || closeTime == null) {
             return true;
         }
-        return closeTime.isAfter(openTime);
+        return !closeTime.equals(openTime);
     }
 }
