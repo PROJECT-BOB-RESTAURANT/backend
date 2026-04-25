@@ -90,6 +90,9 @@ Flyway migrations:
 - `V10__add_kitchen_order_line_lifecycle.sql` - kitchen workflow status lifecycle and timing columns
 - `V11__add_opening_hour_overrides.sql` - date-based opening-hour overrides
 - `V12__add_name_to_user.sql` - add persisted user display name and backfill it
+- `V13__allow_overnight_opening_windows.sql` - allow weekly and override opening windows to span midnight
+- `V14__seed_three_restaurants_dense_schedule.sql` - reseed three restaurants, users, floors, openings, and layout objects
+- `V15__align_seed_layout_and_table_names.sql` - align seeded display names, floor labels, and table labels with the provided JSON
 
 If migration state gets stuck after a failed run, clean the target DB objects and rerun, or repair schema history with valid DB credentials.
 
@@ -110,9 +113,9 @@ Authentication:
 - User payloads now include `name` (actual name) in addition to `username` and `role`.
 - Last-admin safeguards are enforced: the final `ADMIN` cannot be demoted or deleted.
 - Seeded demo users (all password: `Secret123`):
-  - `jack` -> role `ADMIN`
-  - `alice`, `eve` -> role `MANAGER`
-  - `bob`, `charlie`, `david`, `frank`, `grace`, `henry`, `ivy` -> role `STAFF`
+  - Tabletop Cafe: `platform.admin` -> `ADMIN`; `nat20chris`, `zoecrit` -> `MANAGER`; `bensboardroom`, `danrolls`, `dicewithalex`, `emmadraws`, `lilyluck`, `luca_lvlup`, `markthemeeple`, `miasmeeples`, `noahplays`, `sophiestrategy` -> `STAFF`
+  - Neon Basil: `nat20chris` -> `MANAGER`; `kaibasil`, `zoeneon`, `leofusion`, `aishaeats`, `jadenflavor`, `mayamixx`, `theospice`, `ariabites`, `nicofresh`, `lunastreetfood` -> `STAFF`
+  - Velour and Vine: `renatavino` -> `MANAGER`; `vinomoretti`, `clairevelour`, `jlreserve`, `sofiawinecraft`, `etiennefine`, `bellavine`, `marc_cellar`, `camillepairing`, `lucasommelier`, `amelievelvet`, `vdwinehouse` -> `STAFF`
 
 Kitchen order-line status lifecycle:
 
@@ -159,7 +162,7 @@ Create request body examples (current contract):
 
 ```json
 {
-  "username": "jack",
+  "username": "platform.admin",
   "password": "Secret123"
 }
 ```
@@ -173,7 +176,7 @@ Response:
     "tokenType": "Bearer",
     "expiresAt": "2026-03-25T12:00:00Z",
     "userId": "00000000-0000-0000-0000-000000000000",
-    "username": "jack",
+    "username": "platform.admin",
     "role": "ADMIN"
   },
   "meta": {
@@ -356,7 +359,7 @@ Error payload:
 
 ### Menu Folder
 
-- `GET /api/v1/restaurants/{restaurantId}/menu-folders`
+- `GET /api/v1/restaurants/{restaurantId}/menu-folders?parentId=`
 - `GET /api/v1/restaurants/{restaurantId}/menu-folders/{folderId}`
 - `GET /api/v1/restaurants/{restaurantId}/menu-folders/tree`
 - `POST /api/v1/restaurants/{restaurantId}/menu-folders`
@@ -381,7 +384,7 @@ Error payload:
 - `DELETE /api/v1/restaurants/{restaurantId}/reservations/{reservationId}`
 - `GET /api/v1/restaurants/{restaurantId}/tables/{tableObjectId}/reservations`
 - `GET /api/v1/restaurants/{restaurantId}/tables/{tableObjectId}/reservations/window?from=&to=`
-- `GET /api/v1/restaurants/{restaurantId}/tables/{tableObjectId}/reservation-status`
+- `GET /api/v1/restaurants/{restaurantId}/tables/{tableObjectId}/reservation-status?at=`
 
 Reservation write rules:
 
