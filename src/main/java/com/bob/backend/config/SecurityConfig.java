@@ -70,9 +70,12 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(request -> {
                     CorsConfiguration config = new CorsConfiguration();
 
-                    config.setAllowedOrigins(List.of(
+                    // Allow local dev + the actual Vercel production domain + Vercel preview deployments.
+                    // NOTE: Because allowCredentials(true) is enabled, we must NOT use "*".
+                    config.setAllowedOriginPatterns(List.of(
                             "http://localhost:5173",
-                            "https://your-frontend.vercel.app"
+                            "https://frontend-six-cyan-82.vercel.app",
+                            "https://*.vercel.app"
                     ));
 
                     config.setAllowedMethods(List.of(
@@ -81,6 +84,8 @@ public class SecurityConfig {
 
                     config.setAllowedHeaders(List.of("*"));
                     config.setAllowCredentials(true);
+                    // Cache preflight in the browser (seconds)
+                    config.setMaxAge(3600L);
 
                     return config;
                 }))
