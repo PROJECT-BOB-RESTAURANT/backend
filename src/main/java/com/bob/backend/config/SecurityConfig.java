@@ -24,6 +24,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
 
 import java.io.IOException;
 import java.util.List;
@@ -31,19 +32,18 @@ import java.util.List;
 @Configuration
 public class SecurityConfig {
 
-        @Bean
-        public ObjectMapper objectMapper() {
-                ObjectMapper objectMapper = new ObjectMapper();
-                objectMapper.registerModule(new JavaTimeModule());
-                objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-                return objectMapper;
-        }
+    @Bean
+    public ObjectMapper objectMapper() {
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.registerModule(new JavaTimeModule());
+        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
+        return objectMapper;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
 
     @Bean
     public UserDetailsService userDetailsService(UserRepository userRepository) {
@@ -53,7 +53,7 @@ public class SecurityConfig {
 
             return User.withUsername(user.getUsername())
                     .password(user.getPassword())
-                    .roles(user.getRole().name())
+                    .roles(user.getRole().name()) // must be ADMIN / MANAGER / STAFF
                     .build();
         };
     }
@@ -64,44 +64,104 @@ public class SecurityConfig {
             ObjectMapper objectMapper,
             JwtAuthenticationFilter jwtAuthenticationFilter
     ) throws Exception {
+
         http
+                // ❗ FIXED: proper CORS for frontend + localhost
+                .cors(cors -> cors.configurationSource(request -> {
+                    CorsConfiguration config = new CorsConfiguration();
+
+                    config.setAllowedOrigins(List.of(
+                            "http://localhost:5173",
+                            "https://your-frontend.vercel.app"
+                    ));
+
+                    config.setAllowedMethods(List.of(
+                            "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"
+                    ));
+
+                    config.setAllowedHeaders(List.of("*"));
+                    config.setAllowCredentials(true);
+
+                    return config;
+                }))
+
                 .csrf(AbstractHttpConfigurer::disable)
-                .cors(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                )
+
                 .exceptionHandling(ex -> ex
                         .authenticationEntryPoint((request, response, authException) ->
-                                writeError(response, objectMapper, HttpStatus.UNAUTHORIZED, "UNAUTHORIZED", "Authentication is required"))
+                                writeError(response, objectMapper,
+                                        HttpStatus.UNAUTHORIZED,
+                                        "UNAUTHORIZED",
+                                        "Authentication is required"
+                                )
+                        )
                         .accessDeniedHandler((request, response, accessDeniedException) ->
-                                writeError(response, objectMapper, HttpStatus.FORBIDDEN, "FORBIDDEN", "You do not have permission to access this resource"))
+                                writeError(response, objectMapper,
+                                        HttpStatus.FORBIDDEN,
+                                        "FORBIDDEN",
+                                        "You do not have permission to access this resource"
+                                )
+                        )
                 )
+
                 .authorizeHttpRequests(auth -> auth
+
+                        // public endpoints
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/register").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/auth/users/**").hasAnyRole("ADMIN", "MANAGER")
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/auth/users/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/auth/users/**").hasRole("ADMIN")
+
+                        // admin/user management
+                        .requestMatchers(HttpMethod.GET, "/api/v1/auth/users/**")
+                        .hasAnyRole("ADMIN", "MANAGER")
+
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/auth/users/**")
+                        .hasRole("ADMIN")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/auth/users/**")
+                        .hasRole("ADMIN")
+
+                        // staff operations
                         .requestMatchers(HttpMethod.POST,
                                 "/api/v1/restaurants/*/reservations/**",
                                 "/api/v1/restaurants/*/tables/**"
                         ).hasAnyRole("ADMIN", "MANAGER", "STAFF")
+
                         .requestMatchers(HttpMethod.PATCH,
                                 "/api/v1/restaurants/*/reservations/**",
                                 "/api/v1/restaurants/*/tables/**"
                         ).hasAnyRole("ADMIN", "MANAGER", "STAFF")
+
                         .requestMatchers(HttpMethod.DELETE,
                                 "/api/v1/restaurants/*/reservations/**",
                                 "/api/v1/restaurants/*/tables/**"
                         ).hasAnyRole("ADMIN", "MANAGER", "STAFF")
-                        .requestMatchers(HttpMethod.GET, "/api/v1/**").hasAnyRole("ADMIN", "MANAGER", "STAFF")
-                        .requestMatchers(HttpMethod.POST, "/api/v1/**").hasAnyRole("ADMIN", "MANAGER")
-                        .requestMatchers(HttpMethod.PUT, "/api/v1/**").hasAnyRole("ADMIN", "MANAGER")
-                        .requestMatchers(HttpMethod.PATCH, "/api/v1/**").hasAnyRole("ADMIN", "MANAGER")
-                        .requestMatchers(HttpMethod.DELETE, "/api/v1/**").hasAnyRole("ADMIN", "MANAGER")
+
+                        // general API rules
+                        .requestMatchers(HttpMethod.GET, "/api/v1/**")
+                        .hasAnyRole("ADMIN", "MANAGER", "STAFF")
+
+                        .requestMatchers(HttpMethod.POST, "/api/v1/**")
+                        .hasAnyRole("ADMIN", "MANAGER")
+
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/**")
+                        .hasAnyRole("ADMIN", "MANAGER")
+
+                        .requestMatchers(HttpMethod.PATCH, "/api/v1/**")
+                        .hasAnyRole("ADMIN", "MANAGER")
+
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/**")
+                        .hasAnyRole("ADMIN", "MANAGER")
+
                         .anyRequest().authenticated()
                 )
+
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -114,9 +174,13 @@ public class SecurityConfig {
             String code,
             String message
     ) throws IOException {
+
         response.setStatus(status.value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        ApiErrorEnvelope envelope = ApiErrorEnvelope.of(code, message, List.<ApiError.Detail>of());
+
+        ApiErrorEnvelope envelope =
+                ApiErrorEnvelope.of(code, message, List.<ApiError.Detail>of());
+
         objectMapper.writeValue(response.getOutputStream(), envelope);
     }
 }
